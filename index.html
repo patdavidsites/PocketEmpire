@@ -66,10 +66,19 @@
        21 + its own 5px gap + the 84px command row + bottom padding) with
        an 8px margin, so the stack never moves regardless of which state
        #cmdbar is in. */
-    --sidestack-base: calc(123px + max(var(--gutter-b), var(--sab)));
+    --pad-b: max(var(--gutter-b), var(--sab));
+    --sidestack-base: calc(123px + var(--pad-b));
   }
   @media (pointer: coarse){ :root{ --gutter-b: 34px; } }
   body.device-phone, body.device-tablet{ --gutter-b: 34px; }
+  /* A PHONE GETS MOST OF THAT STRIP BACK (29 Nov, the user: "there's a lot of extra space at the bottom of the bottom panel, delete the extra
+     space and move everything down"). The 34pt floor above is for the iPad, whose taps in that strip went to the system. A phone held upright
+     reports its own 34pt, and the bar sat on top of all of it - an empty band under the buttons. On a phone the panel now comes down to 12pt
+     off the home indicator's strip (the inset less 22), never closer than 8 to the edge; the side buttons come down with it. iPads unchanged. */
+  /* Worked out on body, not :root: a custom property that reads another is resolved where it is declared, so on :root it never saw the
+     device classes' --gutter-b (or this). */
+  body{ --pad-b: max(var(--gutter-b), var(--sab)); --sidestack-base: calc(123px + var(--pad-b)); }
+  body.device-phone{ --pad-b: max(8px, calc(var(--sab) - 22px)); }
 
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#12100e;
     font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--parch);
@@ -178,7 +187,7 @@
     padding-top:5px;
     padding-left:calc(8px + var(--sal));
     padding-right:calc(8px + var(--sar));
-    padding-bottom:max(var(--gutter-b), var(--sab));
+    padding-bottom:var(--pad-b);
     transition:background .18s, border-color .18s, max-height .18s, padding .18s;}
   /* "remove the panel in the background, just have the buttons floating
      exactly where they are so you can see more of the world" (29 Sep) -
@@ -2194,6 +2203,9 @@
         <ul>
           <li><strong>A frame-rate reader on the home screen</strong>, bottom right, and in play too (from the intro walk on), bottom left just above the command bar: frames a second (green at 30 and over), with the sharpness the game is drawing at and how many effects it has set aside to keep up</li>
           <li><strong>Crisper, and held at 30 a second.</strong> A short loading bar now comes before the title page: it paints the ground for the title village in advance and times a few frames to choose the sharpness this device can hold, and remembers it. The ground is painted as sharp as your screen shows it. When a device cannot keep up, the game now gives up the soft-focus edges, the ground&rsquo;s grain and the sun&rsquo;s shadows before it ever lowers the picture below your screen&rsquo;s own sharpness</li>
+          <li><strong>The bottom panel sits lower on a phone.</strong> The empty band under it is gone: the panel, the group numbers and the buttons up the right-hand side all come down, stopping just clear of the home bar. Unchanged on an iPad, where taps in that strip go to the system</li>
+          <li><strong>Wild flowers look like flowers.</strong> In full spring a wildflower had three round petals, which read as a little yellow triangle lying in the grass; it has five smaller ones round a darker eye now</li>
+          <li><strong>No more floating stick when people wave.</strong> A wave to a friend, and the founder&rsquo;s hello to somebody new, used to be drawn as a loose pale line beside the shoulder &mdash; left over from before people had arms that moved. Now they raise their own arm and wave it</li>
           <li><strong>A smoother walk in.</strong> The walk at the start no longer stops dead half way: the season it turns from is kept until the walk is over instead of being thrown away and made again at the turn, and new ground coming into view is painted two pieces a frame as it was always meant to be (a slow frame used to paint all of it at once). On the quick nights of the walk the founder carries an ordinary torch, without the shadows the rich torch throws off every tree</li>
           <li><strong>The ground uses half the memory.</strong> Only this season&rsquo;s grass and the next are kept, made a touch smaller to match the size they are drawn at &mdash; nothing to see, but kinder to older phones</li>
           <li><strong>Summer grass is richer and deeper.</strong> It was a shade off spring and the two read the same; now midsummer is a full, deep green, a clear step on from spring&rsquo;s fresh yellow-green</li>
@@ -38166,16 +38178,20 @@ function draw(){
       ctx.fillStyle = bl>0.15 ? col : "#9aa88c";    // drab out of season
       const head = 1.5*dc.s*(1 + bl*0.55);
       ctx.beginPath(); ctx.arc(dc.x+sw,dc.y-4.5*dc.s*stem,head,0,6.283); ctx.fill();
-      // a couple of extra petals once it is properly out
+      /* petals once it is properly out. FIVE SMALL ONES, not three big ones (29 Nov, the user, of a yellow one: "what is this, I can't click
+         on it"): three round petals at even spacing made a rounded triangle that read as a thing lying in the grass, not a flower. Five, a
+         little smaller, round a small darker eye. */
       if(bl>0.5 && G.cam.z > 1.05){
         ctx.globalAlpha = Math.min(1,(bl-0.5)/0.35);
-        for(let k=0;k<3;k++){
-          const a=dc.seed+k*2.1;
+        const fx = dc.x+sw, fy = dc.y-4.5*dc.s*stem;
+        for(let k=0;k<5;k++){
+          const a=dc.seed+k*1.2566;
           ctx.beginPath();
-          ctx.arc(dc.x+sw+Math.cos(a)*head*0.95, dc.y-4.5*dc.s*stem+Math.sin(a)*head*0.95,
-                  head*0.55, 0, 6.283);
+          ctx.arc(fx+Math.cos(a)*head*0.9, fy+Math.sin(a)*head*0.9, head*0.48, 0, 6.283);
           ctx.fill();
         }
+        ctx.fillStyle = "rgba(120,84,40,.85)";
+        ctx.beginPath(); ctx.arc(fx, fy, head*0.42, 0, 6.283); ctx.fill();
         ctx.globalAlpha = 1;
       }
     }
@@ -38782,12 +38798,7 @@ function draw(){
       case 22: drawChicken(it.e); break;
     }
   }
-  for(const u of G.units){
-    if(!u.waving || u.waving<=0) continue;
-    if(u.x<c0x||u.y<c0y||u.x>c1x||u.y>c1y) continue;
-    if(!visibleTo(P_YOU,u.x,u.y)) continue;
-    drawWaveGesture(u);
-  }
+  /* (A wave is the person's own arm now, drawPerson 04e - the loose line drawn here beside them was the "floating stick", 29 Nov.) */
   if(G.moonDragon) drawMoonDragon(G.moonDragon);
   drawRoofBirds();   // small birds on the ridge, same layer as the owl
   drawDreamBubbles();// what they are dreaming about, over a sleeping house
@@ -56273,6 +56284,19 @@ function drawPerson(u, pl, yOff){
     u.armA = undefined; u.armB = undefined; u._bowK = 0;
     u._greeting = false;
   }
+  /* A WAVE TO SOMEBODY (u.waving: friends passing, 05-wildlife; the founder's hellos, 05zw). It used to be drawn as a loose tan line by the
+     shoulder (drawWaveGesture, now gone) from before people had arms that could move - the "floating stick" the user kept seeing beside a
+     newcomer the moment the founder said hello (27 and 29 Nov). Now it is the person's own arm, up and waving, the same as a greeting. Only when
+     nothing else has the arm; "still ours from last frame" counts as free, as with the hand to the mouth below. */
+  const waveFree = u.armA === undefined || u._waveArm;
+  if((u.waving || 0) > 0 && waveFree && !u._greeting && !u.moving && !((u.working||0) > 0) && !u.sit && !u.lying && !u.breakActivity && !u.feastBeat && !(u.atkAnim > 0)){
+    const life = (typeof WAVE_LIFE !== "undefined") ? WAVE_LIFE : 1.2, wt = Math.max(0, life - u.waving);
+    const up = Math.min(1, wt/0.2) * Math.min(1, u.waving/0.25);
+    u.armA = 0.5 + up*(1.95 + Math.sin(wt*9.5)*0.32);
+    u._waveArm = true;
+  } else if(u._waveArm){
+    u.armA = undefined; u._waveArm = false;
+  }
   /* SHIVERING IN THE FROST, ARMS HUGGED across the chest (felt art's shiver), and A HAND TO THE MOUTH for a yawn or a cough (felt art's yawn / cough). Only when nothing else
      has the arms: another pose that set them this frame wins. */
   /* ("Nothing else has the arms" is: they are unset, OR they are still exactly what this set them to last frame. Without the second half it let go
@@ -72071,20 +72095,6 @@ function updateWaves(dt){
   }
 }
 
-// ---------- new draw function ----------
-function drawWaveGesture(u){
-  if(!(u.waving > 0)) return;
-  const lift = Math.sin((WAVE_LIFE-u.waving)*10) * 0.5 + 0.5;   // a couple of quick swings
-  ctx.save();
-  ctx.translate(u.x + u.r*0.7*(u.face<0?-1:1), u.y - u.r*0.9);
-  ctx.strokeStyle = "#c9a27a"; ctx.lineWidth = Math.max(1, u.r*0.16);
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo((u.face<0?-1:1)*u.r*0.5, -u.r*(0.6+lift*0.4));
-  ctx.stroke();
-  ctx.restore();
-}
 
 
 /* ============================================================
