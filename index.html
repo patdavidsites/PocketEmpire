@@ -1630,6 +1630,7 @@
     text-shadow:0 1px 6px rgba(0,0,0,.6);}
   #fpsread{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;display:none;pointer-events:none;
     background:rgba(31,26,21,.72);border-radius:8px;padding:5px 9px;font:12px/1.25 ui-monospace,Menlo,monospace;color:#e8dcc0;text-align:right;}
+  #fpsread.inplay{right:auto;left:calc(10px + env(safe-area-inset-left,0px));text-align:left;}
   #fpsread b{display:block;font-size:15px;} #fpsread b.ok{color:#9fdc7a;} #fpsread b.meh{color:#f2c96a;} #fpsread b.bad{color:#f08a6a;}
   #fpsread span{opacity:.75;}
   #loadpage{position:fixed;inset:0;z-index:9999;background:#1f1a15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s ease;}
@@ -2191,8 +2192,9 @@
         <summary>Patch 24.04</summary>
         <div class="sec">Fifteenth and sixteenth of November</div>
         <ul>
-          <li><strong>A frame-rate reader on the home screen</strong>, bottom right: frames a second (green at 30 and over), with the sharpness the game is drawing at and how many effects it has set aside to keep up</li>
+          <li><strong>A frame-rate reader on the home screen</strong>, bottom right, and in play too (from the intro walk on), bottom left just above the command bar: frames a second (green at 30 and over), with the sharpness the game is drawing at and how many effects it has set aside to keep up</li>
           <li><strong>Crisper, and held at 30 a second.</strong> A short loading bar now comes before the title page: it paints the ground for the title village in advance and times a few frames to choose the sharpness this device can hold, and remembers it. The ground is painted as sharp as your screen shows it. When a device cannot keep up, the game now gives up the soft-focus edges, the ground&rsquo;s grain and the sun&rsquo;s shadows before it ever lowers the picture below your screen&rsquo;s own sharpness</li>
+          <li><strong>A smoother walk in.</strong> The walk at the start no longer stops dead half way: the season it turns from is kept until the walk is over instead of being thrown away and made again at the turn, and new ground coming into view is painted two pieces a frame as it was always meant to be (a slow frame used to paint all of it at once). On the quick nights of the walk the founder carries an ordinary torch, without the shadows the rich torch throws off every tree</li>
           <li><strong>The ground uses half the memory.</strong> Only this season&rsquo;s grass and the next are kept, made a touch smaller to match the size they are drawn at &mdash; nothing to see, but kinder to older phones</li>
           <li><strong>Summer grass is richer and deeper.</strong> It was a shade off spring and the two read the same; now midsummer is a full, deep green, a clear step on from spring&rsquo;s fresh yellow-green</li>
           <li><strong>Festival tables and porch breaks are for the cosy village only.</strong> In quick games your villagers used to down tools for them while the rival&rsquo;s never did &mdash; about a quarter of the working day. Peaceful keeps every one</li>
@@ -37183,11 +37185,14 @@ function ogBake(which, key, cx, cy, res){
 /* A chunk takes about 20ms to bake, so a frame bakes at most OG_BAKES_PER_FRAME of them; anything still to come is drawn from the bought
    tiles for that frame (ogOldTiles), which is the same ground in the same place - you see it for a frame or two at the edge while panning. */
 const OG_BAKES_PER_FRAME = 2;
-let ogBudget = OG_BAKES_PER_FRAME, ogBudgetAt = 0;
+/* THE BUDGET IS PER FRAME, COUNTED, NOT TIMED (29 Nov, the user: "the intro goes from 30 to 12 fps"). It used to refill whenever 6ms had passed
+   since it last did - and a bake takes about 20ms, so on any frame slow enough to need a limit every bake refilled it, and a frame that
+   panned onto new ground baked all of it at once (nine chunks in one frame measured in the intro walk, a hitch of a tenth of a second
+   and more). draw() (04c) counts frames in ogFrameN; the budget refills once per count. */
+let ogBudget = OG_BAKES_PER_FRAME, ogBudgetAt = 0, ogFrameN = 0, ogBudgetFrame = -1;
 function ogChunk(which, key, cx, cy){
   if(OG_CHUNK_G !== G){ OG_CHUNKS.clear(); ogCacheBytes = 0; OG_CHUNK_G = G; }
-  const now = (typeof performance !== "undefined") ? performance.now() : 0;
-  if(now - ogBudgetAt > 6){ ogBudget = OG_BAKES_PER_FRAME; ogBudgetAt = now; }
+  if(ogBudgetFrame !== ogFrameN){ ogBudget = OG_BAKES_PER_FRAME; ogBudgetFrame = ogFrameN; }
   const res = ogResNow(), k = which + "|" + key + "|" + cx + "," + cy + "|" + res, snap = ogSnap(cx, cy);
   let e = OG_CHUNKS.get(k);
   if(e){
@@ -37242,6 +37247,11 @@ function ogKeep(){
   /* the next season's only in the last part of this one: made well ahead of the turn, but not carried the whole season through */
   const late = (G.seasonT || 0) > SEASON_LEN*0.7;
   for(const k of OG_SEASON_KEYS[s].concat(["sand"], late ? OG_SEASON_KEYS[OG_NEXT_SEASON[s]] : [])) if(out.indexOf(k) < 0) out.push(k);
+  /* THE WALK IN SHOWS TWO SEASONS (05zzzzzzzzzzzzzzzzba), and while it draws, G.season is whichever one it is showing. Keeping only that one
+     threw the other away half way through the walk and made it again from nothing at the turn - a third of a second's hitch, measured
+     29 Nov. Both are kept until the walk is over. */
+  const L = G && G.arrival && !G.arrival.done && G.arrival.lapse;
+  if(L) for(const s2 of [L.A, L.B]) for(const k of (OG_SEASON_KEYS[s2] || [])) if(out.indexOf(k) < 0) out.push(k);
   return out;
 }
 function ogEvict(keep){
@@ -37917,6 +37927,7 @@ function weatherOnKnownGround(sx, sy){
    into black. Now everything beyond the map is deep water, the open sea's own colour, and fogged like the map beside it (drawFogBeyondEdge). */
 const OFFMAP_SEA = "#3a566a";        // the baked deep water's own colour (02c: deepc 58,86,106)
 function draw(){
+  if(typeof ogFrameN !== "undefined") ogFrameN++;          // the ground's bake budget is per frame (04b9)
   ctx.fillStyle = G ? OFFMAP_SEA : "#12100e"; ctx.fillRect(0,0,VW,VH);
   if(!G) return;
   const c=G.cam;
@@ -139131,11 +139142,19 @@ function introLapseBegin(){
   for(const k of ["bloom", "snow", "turn", "fall", "cold"]) G[k] = la[k] + (lb[k] - la[k])*mix;
   G.dayF = f; G.dayT = f*DAY_LEN; G.dark = darkAt(f); G.phase = timeOfDay();
   G.weather = null; G.weatherAmt = 0; G.soak = 0;
+  /* THE PLAIN TORCH ON THE QUICK NIGHTS (29 Nov, the user: "the intro goes from 30 to 12fps"): the founder's rich torch (05zi: the
+     shadows it throws off every tree, the warm rims, the lit ground) was the dearest thing on a night frame of the walk - measured, a third of
+     it - and three nights go by in thirty seconds, too quickly to see the shadows anyway. The walk draws the ordinary torch every villager
+     carries. Back to the setting's own choice for the last stretch, which eases onto the real light. */
+  introLapseTorch = (typeof TORCH_FX_ON !== "undefined") ? TORCH_FX_ON : null;
+  if(introLapseTorch !== null && p < 0.92) TORCH_FX_ON = false;
   introLapseSaved = sv;
   return sv;
 }
+let introLapseTorch = null;
 function introLapseEnd(sv){
   if(!sv) return;
+  if(introLapseTorch !== null){ TORCH_FX_ON = introLapseTorch; introLapseTorch = null; }
   for(const k in sv) G[k] = sv[k];
   introLapseSaved = null;
 }
@@ -154999,8 +155018,12 @@ function fpsReaderStart(){
     n++;
     if(t - t0 >= 500){
       const fps = n*1000/(t - t0); n = 0; t0 = t;
-      const on = titleOn() && !document.getElementById("loadpage");
+      /* the home screen, and in play too (the intro walk and on: the user, 29 Nov) - bottom right on the home screen, bottom left above the
+         command bar in play, where the right-hand side already has the rewind and report buttons */
+      const on = !document.getElementById("loadpage"), home = titleOn();
       el.style.display = on ? "block" : "none";
+      el.classList.toggle("inplay", !home);
+      if(!home) el.style.bottom = "calc(" + ((typeof CMDBAR_H !== "undefined" ? CMDBAR_H : 96) + 10) + "px + env(safe-area-inset-bottom,0px))"; else el.style.bottom = "";
       if(on){
         const fx = (typeof PERF_FX !== "undefined" && PERF_FX) ? " \u00b7 " + PERF_FX + " effect" + (PERF_FX > 1 ? "s" : "") + " off" : "";
         el.innerHTML = '<b class="' + (fps >= 29 ? "ok" : fps >= 20 ? "meh" : "bad") + '">' + Math.round(fps) + ' fps</b><span>' +
