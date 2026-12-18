@@ -67,7 +67,7 @@
        an 8px margin, so the stack never moves regardless of which state
        #cmdbar is in. */
     --pad-b: max(var(--gutter-b), var(--sab));
-    --sidestack-base: calc(123px + var(--pad-b));
+    --sidestack-base: calc(109px + var(--pad-b));
   }
   @media (pointer: coarse){ :root{ --gutter-b: 34px; } }
   body.device-phone, body.device-tablet{ --gutter-b: 34px; }
@@ -77,7 +77,7 @@
      off the home indicator's strip (the inset less 22), never closer than 8 to the edge; the side buttons come down with it. iPads unchanged. */
   /* Worked out on body, not :root: a custom property that reads another is resolved where it is declared, so on :root it never saw the
      device classes' --gutter-b (or this). */
-  body{ --pad-b: max(var(--gutter-b), var(--sab)); --sidestack-base: calc(123px + var(--pad-b)); }
+  body{ --pad-b: max(var(--gutter-b), var(--sab)); --sidestack-base: calc(109px + var(--pad-b)); }
   body.device-phone{ --pad-b: max(8px, calc(var(--sab) - 22px)); }
 
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#12100e;
@@ -141,6 +141,8 @@
      Restart and Close were all unreachable with no sign anything was missing.
      A ceiling of what is left below the bar, and its own scrollbar when it
      needs one. */
+  /* test tools only with Settings, Game, Show test tools (06e "devtools") */
+  body:not(.devtools) .devonly, body:not(.devtools) .sset[data-setting="spectest"]{display:none !important;}
   #menupanel{position:absolute;top:64px;left:8px;z-index:20;background:var(--panel);
     border:1px solid var(--line);border-radius:4px;padding:6px;min-width:170px;
     max-height:calc(100% - 76px);overflow-y:auto;overscroll-behavior:contain;
@@ -218,7 +220,11 @@
   #cmdbar.panel-hidden #groupbar,
   #cmdbar.panel-hidden #agebar,
   #cmdbar.panel-hidden #cmdrow{display:none;}
-  #cmdrow{display:flex;gap:8px;align-items:stretch;position:relative;height:84px;}
+  /* 70, NOT 84 (29 Nov, the user: "there's still some room under the day oval ... lower the bottom panel and group numbers again so we get
+     more playing space"; asked for one height in every state, with smaller buttons, rather than a panel that grows when you select). The two
+     rows of buttons are 33 tall instead of 40 (#btns .btn below); --sidestack-base came down by the same 14. */
+  #cmdrow{display:flex;gap:8px;align-items:stretch;position:relative;height:70px;}
+  #btns .btn{padding-top:2px;padding-bottom:2px;}
   /* the almanac replaces selinfo+btns entirely when nothing is selected -
      using the whole width instead of squeezing into the narrow stats column */
   #cmdrow.almanac-mode #selinfo, #cmdrow.almanac-mode #btnwrap{display:none;}
@@ -233,7 +239,7 @@
   /* touch-action:none so a tap anywhere in the panel registers as a tap and
      not the start of a pan - the whole row stops the line, not just the bar.
      Nothing visual: no cursor or background change, the panel looks the same. */
-  #fishpanel{display:none;flex:1;flex-direction:column;justify-content:center;gap:5px;min-width:0;
+  #fishpanel{display:none;flex:1;flex-direction:column;justify-content:center;gap:2px;min-width:0;          /* gaps of 2, the track 16, the result line 12 and the buttons slimmer: the row is 70 now and the busiest card (title, track, result, Stop) has to fit it (29 Nov) */
     touch-action:none;}
   #cmdrow.fish-mode #fishpanel{display:flex;}
   .fish-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -246,7 +252,7 @@
      that CAN shrink is the track, so it collapsed from 28px to 2px and the
      sweeping line had nowhere to be. It looked like a thin divider rather
      than a bug, which is why it wants a rule rather than an eye. */
-  .fish-track{position:relative;height:28px;flex:none;background:#0d0b08;
+  .fish-track{position:relative;height:16px;flex:none;background:#0d0b08;
     border:1px solid var(--line);
     border-radius:8px;overflow:hidden;cursor:pointer;touch-action:none;}
   /* ...and when there is no round running there is nothing to stop, so the
@@ -259,12 +265,13 @@
   .fish-precise{position:absolute;top:0;bottom:0;background:var(--gold);}
   .fish-line{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--parch);
     transform:translateX(-50%);pointer-events:none;}
-  .fish-result{font-size:11.5px;color:var(--parch-dim);min-height:14px;}
+  .fish-result{font-size:11.5px;color:var(--parch-dim);min-height:12px;line-height:12px;}
+  .fish-actions .fish-btn{font-size:12px;line-height:1.1;padding:1px 10px;}
   .fish-result.good{color:var(--gold);}
   .fish-result.perfect{color:#e8c25a;}
   .fish-result.miss{color:#a8402f;}
   .fish-actions{display:flex;gap:6px;}
-  .fish-actions .btn{min-width:76px;}
+  .fish-actions .btn{min-width:76px;padding-top:3px;padding-bottom:3px;}
   /* ---------- the catch card ----------
      Landing a fish is the whole point of playing a round, and it used to
      go past in one line of small text. The card sits above the command
@@ -421,7 +428,7 @@
      fixed px box) so mobile's smaller date text still gets a
      proportionate ring rather than one sized for the desktop text. */
   .alm-day-text{position:relative;}
-  .alm-dayarc{position:absolute; left:50%; top:50%; width:134px; height:80px;
+  .alm-dayarc{position:absolute; left:50%; top:50%; width:130px; height:64px;          /* 64 tall to sit inside the 70px row (29 Nov) */
     transform:translate(-50%,-50%); overflow:visible; pointer-events:none;}
   .alm-day{font-family:Georgia,serif;font-size:14px;color:var(--parch);line-height:1.2;
     white-space:nowrap; position:relative;}
@@ -535,7 +542,7 @@
   #cmdrow.hasabout #selinfo{width:68px;padding-right:7px;}
   #cmdrow.hasabout #btns{flex:none;grid-auto-columns:96px;}
   #selname{font-family:Georgia,serif;font-size:13px;color:var(--parch);margin-bottom:1px;
-    line-height:1.15;}
+    line-height:1.05;}
   #selsub{font-size:8.5px;color:var(--parch-dim);text-transform:uppercase;letter-spacing:.8px;}
   /* What they are doing right now - the live line, so it takes the eye
      before the numbers do. */
@@ -1403,7 +1410,7 @@
 
   @media (max-width:640px){
     #selinfo{width:104px;padding-right:8px;}
-    #selname{font-size:13px;}
+    #selname{font-size:12px;}          /* a little smaller on a phone: a two-word name and its title took two big lines of a 70px row (29 Nov) */
     #selstats{font-size:10px;}
     /* TIGHTER, BUT NOT INTO THE GESTURE STRIP. This was `padding:4px 6px 6px`
        - a shorthand, so it threw away the safe-area bottom the rule above
@@ -1709,13 +1716,8 @@
 
 <div id="mmwrap"><canvas id="minimap" width="150" height="150"></canvas></div>
 <div id="menupanel" class="hide">
-  <div class="mnu_head">Difficulty</div>
-  <button class="diffbtn" data-diff="peaceful">Peaceful</button>
-  <button class="diffbtn" data-diff="easy">Easy</button>
-  <button class="diffbtn" data-diff="medium">Medium</button>
-  <button class="diffbtn" data-diff="hard">Hard</button>
-  <div class="mnu_note" id="mnu_difftip"></div>
-  <div class="mnu_sep"></div>
+  <!-- 17 Dec: the Peaceful / Easy / Medium / Hard buttons that were here are gone. One tap on any of them dealt a new game on the spot, with no question
+       asked, throwing away the village you were in. New games start from the start screen (New village, Quick match). -->
   <!-- The island deals are hidden until the naval work is finished - wooded
        coasts can still leave a seed with no dock plot, and easy cannot finish
        an island match at all. The map types themselves are untouched: setting
@@ -1732,13 +1734,15 @@
   <button id="mnu_settings">Settings</button>
   <!-- WHAT HAS BEEN SAID (the old "T" button on the right-hand side, moved here 16 Oct): the last two days of messages. -->
   <button id="mnu_story">What has been said</button>
+  <!-- SIT AND WATCH (3 Dec, from Cast n Chill's idle mode): every panel away, just the village; 07d -->
+  <button id="mnu_watch">Sit and watch</button>
   <div class="mnu_sep"></div>
   <button id="mnu_save">Save village</button>
   <button id="mnu_restart">Restart game</button>
   <!-- Off by default, in-session only (a page reload forgets it, same as
        DIFFICULTY forgets nothing it does not choose to - this remembers
        nothing on purpose: it is a debugging aid, not a saved preference). -->
-  <button id="mnu_testmode">Test mode: Off</button>
+  <button id="mnu_testmode" class="devonly">Test mode: Off</button>
   <button id="mnu_close">Close</button>
 </div>
 <div id="errbox" class="hide"></div>
@@ -2164,8 +2168,8 @@
              under its own small heading rather than styled as an ordinary
              mrow, so it does not read as something a normal player is
              meant to press. -->
-        <div class="shead dim">Test scenarios</div>
-        <div class="mlist">
+        <div class="shead dim devonly">Test scenarios</div>
+        <div class="mlist devonly">
           <button class="mrow" id="mm_boattest">Fisherman boat test
             <span class="msub">Jump to a village with a fisherman ready to take the boat out</span></button>
           <button class="mrow" id="mm_paintertest">Painter test
@@ -2198,12 +2202,39 @@
            not a scripted accordion - it needs no JS, and it still works if
            the splash is opened before the game script has run. -->
       <details class="pn" open>
+        <summary>Patch 24.05</summary>
+        <div class="sec">Third of December</div>
+        <ul>
+<li><b>Love stories move faster.</b> The first couple can start once the village has six people (it was ten), and each step of their story is asked half a day after the last ask instead of waiting one to three days behind the other errands. Steps also come a little closer together.</li>
+<li><b>A goal after the First Week.</b> Once the First Week list is done, the Quest Log card keeps going as "What next": the next three quests, the one you can do now marked, and where a couple's story has got to.</li>
+          <li><strong>Everybody has their own past.</strong> The little things villagers tell you about themselves after an errand could repeat: three people in one village all grew up in the back of a carter&rsquo;s wagon. Now nobody in a village shares a past with anyone else (until there are more villagers than stories), and anything already told stays as it was.</li>
+          <li><strong>&ldquo;A street&rdquo; no longer mentions children.</strong> The deed for eight houses talked about children running the length of the street, and it comes long before a village has any.</li>
+          <li><strong>A village that is not hungry most mornings.</strong> In Peaceful each villager now eats a little over four food a day instead of a little over seven. Gathering was slowed a lot in November and the meals were never brought down with it, so the stores sat at nothing for most of the year and the village woke hungry about half the time &mdash; every new villager ate the next morning&rsquo;s breakfast. Played through a year on two maps, hungry mornings went from 11 and 6 to 1 and 1. Food still needs somebody on it.</li>
+          <li><strong>No more up-and-straight-back-down on the hall step.</strong> A villager getting up from a sit on the step in front of the hall could be sat straight back down by the next break half a second later, and spent most of a minute there looking stuck. Once up, they do not take another break for a quarter of a day.</li>
+          <li><strong>Seed for a field says what it does.</strong> Buying seed ahead for a farm used to say &ldquo;Replenish stored (2/5)&rdquo;. It now says the seed is put by and the field sows itself again when it runs out, with how many of five are saved.</li>
+          <li><strong>Moving house makes sense.</strong> A villager used to move into whatever house was nearest the spot they happened to stand on at dusk, so everyone you moved to a new job moved house too &mdash; one villager four times in a year, with a line in the village book each time. Now it goes by their workplace, or by the same work two evenings running, at most once a week, and the book gets one line an evening naming everyone who moved.</li>
+          <li><strong>Fewer lines about the time of day.</strong> Dusk, nightfall, dawn, midday and the children being called in were said every day. They still are for the first week; after that each comes about one day in four, on different days. The day oval in the corner still tells the time.</li>
+          <li><strong>Test tools are tucked away.</strong> Test mode, the test scenarios and the specialist test are hidden unless you switch on <em>Settings, Game, Show test tools</em>.</li>
+          <li><strong>No more new game by accident.</strong> The Peaceful, Easy, Medium and Hard buttons have gone from the menu at the top left. One tap on any of them started a new game on the spot and lost the village you were in. New games start from the start screen.</li>
+          <li><strong>The players take a whole number of gold.</strong> When a troupe of thieving players left, the village book could say they took something like &ldquo;30.7613285407706 gold&rdquo;. It is a whole number now.</li>
+          <li><strong>Steer the rowing boat, and keep it out all night.</strong> While the fisherman is out on the boat, tap another shoal &mdash; or anywhere on open water, and they make for the shoal nearest it &mdash; and they row over instead of coming home. Their panel has a new line, &ldquo;Stay out tonight&rdquo;: they keep fishing through the dark by lantern-light, never mind a full creel or the hour, and the dawn fish are theirs for the taking. Late in the next dawn they row in by themselves and go to sleep at the Fisherman&rsquo;s House for the whole day.</li>
+          <li><strong>Sit and watch.</strong> A new line in the menu at the top left: every panel, bar and button goes away and you can just watch the village get on with its day. Nothing stops or slows &mdash; you can still drag and pinch about, and double-tap a villager to put them on auto. A small, faint &ldquo;Stop watching&rdquo; in the top-left corner (or Escape) brings everything back.</li>
+          <li><strong>A better rod and a better line.</strong> Also at the Fisherman&rsquo;s House, bought in turn: an ash rod, then a split-cane one, each making the mark to cast for and the red zone on the bar wider (and drawn wider, so what you see is what counts); and a braided line, then a silk one, which take the fastest sweeps off the bar and bring a little more in with every catch, whether you play the round or leave them to it.</li>
+          <li><strong>Lures.</strong> The Fisherman&rsquo;s House sells five now &mdash; a red worm, a feathered fly, a silver spinner, bread paste and a glow bead &mdash; each bought once and tied on from the house&rsquo;s panel. Each brings two new fish to the Catch book (#105 to #114) that will take nothing else: one bites by day, the other by night. The Copper Tench and the Mud Loach on the worm, the Sedge Trout and the Moth Chub on the fly, the Flash Perch and the Glint Eel on the spinner, the Mill Carp and the Ghost Carp on the paste, the Sunbead Rudd and the Lantern Chub on the bead.</li>
+          <li><strong>Fish of the first and last light, and moonstruck ones.</strong> Four new kinds for the Catch book, #101 to #104, that keep to an hour instead of a season: the Dawn Dace and the Haze Pike only rise at dawn (a line has to be out before the village is up &mdash; a lamp on the Fish Weir does it), the Gloaming Grayling and the Ember Rudd only at dusk. And now and then, at the glowing pool or on a foggy night, any fish may come up faintly glowing, like the moon on water: a moonstruck one, counted on that fish&rsquo;s own page.</li>
+          <li><strong>Trophy fish, and the catch held up.</strong> Once in a while a fish comes up bigger than its kind is meant to grow &mdash; a trophy, past the top of the book&rsquo;s range, with its own line on the card and a place as your best in the Catch book. It is likelier on a double. And while a catch&rsquo;s card is showing, the angler holds the fish up on the line for everyone to see, a bigger fish for a bigger catch.</li>
+          <li><strong>A dog on the jetty.</strong> While the fisherman is at the bank, one of the village dogs now and then trots over and sits down beside them on the dry side, and gets up, tail going, whenever a fish comes in. It goes back to its own day when they stop fishing, take the boat out or the light goes.</li>
+        </ul>
+      </details>
+      <details class="pn">
         <summary>Patch 24.04</summary>
         <div class="sec">Fifteenth and sixteenth of November</div>
         <ul>
           <li><strong>A frame-rate reader on the home screen</strong>, bottom right, and in play too (from the intro walk on), bottom left just above the command bar: frames a second (green at 30 and over), with the sharpness the game is drawing at and how many effects it has set aside to keep up</li>
           <li><strong>Crisper, and held at 30 a second.</strong> A short loading bar now comes before the title page: it paints the ground for the title village in advance and times a few frames to choose the sharpness this device can hold, and remembers it. The ground is painted as sharp as your screen shows it. When a device cannot keep up, the game now gives up the soft-focus edges, the ground&rsquo;s grain and the sun&rsquo;s shadows before it ever lowers the picture below your screen&rsquo;s own sharpness</li>
           <li><strong>The bottom panel sits lower on a phone.</strong> The empty band under it is gone: the panel, the group numbers and the buttons up the right-hand side all come down, stopping just clear of the home bar. Unchanged on an iPad, where taps in that strip go to the system</li>
+          <li><strong>Less said twice about a person.</strong> Somebody sleeping rough read &ldquo;Asleep outside&rdquo; and then &ldquo;Asleep outside &mdash; no bed was free&rdquo; straight under it; it is one line now, &ldquo;Asleep outside: no bed&rdquo;. Names are a touch smaller and closer-set on a phone, so a long one takes less of the panel</li>
+          <li><strong>A shorter bottom panel, everywhere.</strong> The row under the group numbers is 70 tall instead of 84, so the panel, the group numbers and the side buttons all sit lower and more of the village shows. The command buttons are a touch slimmer to fit, the date&rsquo;s oval is sized to the row, and the fishing card is tightened so even its busiest moment fits</li>
           <li><strong>Wild flowers look like flowers.</strong> In full spring a wildflower had three round petals, which read as a little yellow triangle lying in the grass; it has five smaller ones round a darker eye now</li>
           <li><strong>No more floating stick when people wave.</strong> A wave to a friend, and the founder&rsquo;s hello to somebody new, used to be drawn as a loose pale line beside the shoulder &mdash; left over from before people had arms that moved. Now they raise their own arm and wave it</li>
           <li><strong>A smoother walk in.</strong> The walk at the start no longer stops dead half way: the season it turns from is kept until the walk is over instead of being thrown away and made again at the turn, and new ground coming into view is painted two pieces a frame as it was always meant to be (a slow frame used to paint all of it at once). On the quick nights of the walk the founder carries an ordinary torch, without the shadows the rich torch throws off every tree</li>
@@ -7501,7 +7532,7 @@ function updateHomeLife(dt){
     const childCurfew = o.kind==="child" && !o.moon && !jarOut && (G.dayF||0) >= CHILD_IN_AT;
     if(childCurfew && !o.leaving && !G.childrenCalledDay) {
       G.childrenCalledDay = true;
-      hint("Doors open down the row - the children are called in.");
+      if(clockLineToday("children")) hint("Doors open down the row - the children are called in.");
     }
     /* A parent greeting a soldier home is BY DEFINITION arriving right as
        the dark climbs past this same threshold - exempt them from the
@@ -11818,7 +11849,11 @@ const FOOD_PER_VILLAGER = 12;      // a day's eating, each
 /* 0.75 -> 0.60 on 25 Sep (20% off), at the user's call: "it's starving the
    village, let's tone it down by 20%". Nine food a villager a day became
    7.2 on Peaceful; the other modes are unchanged. */
-const PEACEFUL_UPKEEP = 0.60;
+/* 0.60 -> 0.35 on 17 Dec, at the user's word ("the empty food store ... fix"). The 0.60 was set on 25 Sep; on 11 Nov gathering in Peaceful was cut to a third
+   (PEACEFUL_CUT) and the ration was never looked at again. A year of bot play on it: the store read 0 most of the year and the village woke hungry on 11 of 21
+   mornings (seed 2) - every new villager (45 food) spent the next morning's meal. Measured over 28 days, seeds 2 and 5: 0.60 -> 11 and 6 hungry mornings,
+   0.45 -> 4 and 8, 0.35 -> 1 and 1. 4.2 food a head a day: still worth somebody's time, no longer a hunger most mornings. (A let, so tools can try others.) */
+let PEACEFUL_UPKEEP = 0.35;
 const HUNGER_RISE  = 0.34;         // how fast it sets in on a day with nothing to eat
 const HUNGER_FALL  = 0.50;         // and lifts once the larder is stocked again
 const HUNGER_FLOOR = 0.55;         // hungry people work at this, never slower
@@ -16548,6 +16583,7 @@ function villagerCapOf(b){
 }
 /* Is this villager on a sanctioned night shift? Their workplace decides it. */
 function onNightShift(u){
+  if(u && u.onBoat && u.boatStay) return true;          // the fisherman kept out on the boat all night (03f): every night rule that spares a shift spares them
   return !!u && !!u.workplace && worksAtNight(u.workplace);
 }
 
@@ -24623,7 +24659,7 @@ function reseedFarm(b){
   const d = BLDG[b.type];
   if(!d.farm) return;
   if((b.reseeds||0) >= farmReseedCap(P_YOU)){
-    hint(farmReseedCap(P_YOU) + " replenishes already stored."); return; }
+    hint("This field already has seed put by for its next " + farmReseedCap(P_YOU) + " sowings."); return; }   // 17 Dec: was "5 replenishes already stored."
   const pl = G.players[b.p];
   if(!canAfford(pl, d.reseedCost)){ hint("Need "+costStr(d.reseedCost)+" to replenish."); return; }
   pay(pl, d.reseedCost);
@@ -24636,7 +24672,7 @@ function reseedFarm(b){
     hint("Field replenished.");
     fxWork(b.x, b.y-6, "#8fae4a");
   } else {
-    hint("Replenish stored (" + b.reseeds + "/" + farmReseedCap(P_YOU) + ").");
+    hint("Seed put by: the field sows itself again when it runs out (" + b.reseeds + " of " + farmReseedCap(P_YOU) + " saved).");   // 17 Dec: was "Replenish stored (2/5)."
   }
   refreshUI();
 }
@@ -27680,7 +27716,7 @@ function tick(dt){
          season block below). Half a day was a very short window for the one
          thing that gets a village a beekeeper, and missing it cost a year. */
       clearWounded();         // and whoever was lying out there is gone by dark
-      hint(pickLine(DUSK_LINES,"dusk")); sendHome();
+      if(clockLineToday("dusk")) hint(pickLine(DUSK_LINES,"dusk")); sendHome();
       moonfolkRise();     // as the village goes to bed, the night shift gets up
       tryStoryNight();   // rarely, the elder settles by the fire instead
       tryElderCampfire();   // and once a season, guaranteed, whether there's a bonfire or not
@@ -27709,7 +27745,7 @@ function tick(dt){
       /* Dusk warns and dawn is a relief; this one only confirms what the
          screen has just done in front of you. It is the third clock line of
          the first day and the first to go. */
-      if(!settlingIn()) hint(pickLine(NIGHT_LINES,"night"));
+      if(!settlingIn() && clockLineToday("night")) hint(pickLine(NIGHT_LINES,"night"));
       if(typeof grumpWalkOut === "function") grumpWalkOut();       // whoever has run out of patience goes tonight (05zzzze)
       nightfallFog();
       // the dog only exists once it is properly dark - spawning it at dusk
@@ -27932,7 +27968,8 @@ function tick(dt){
       G.moonlitCatchHinted = false;   // so the hint can show again tomorrow night
       G.lanternFestivalSide = null;   // the festival is one night's occasion, not permanent
       const up = G.units.filter(u=>u.p===P_YOU && u.rested>0).length;
-      if(up){
+      if(!clockLineToday("dawn")){ /* a quiet morning: the oval says it is day (05b, clockLineToday) */ }
+      else if(up){
         const who = up + " villager" + (up>1 ? "s" : "");
         hint(pickLine(DAWN_LINES,"dawn") + " — " +
              pickLine(RESTED_TAILS,"rest").replace("#", who));
@@ -29935,6 +29972,7 @@ function updateUnit(u, dt){
                                        painter's gift is movement alone; this one
                                        was asked for wider. (floristGiftMult, 05v) */
                                     * floristGiftMult(u)
+                                    * (typeof fishLineTake === "function" ? fishLineTake(u, n) : 1)   // a better line at the water (03f)
                                     * hungerMult(u) * moodWorkMult(u), n.amt);   // moonstone plating, the drop-off's own ladder, and an empty larder (01f)
             /* ---- WHAT THE WATER ACTUALLY LOSES ----
                A looked-after shoal gives up its fish without being stripped:
@@ -32079,7 +32117,8 @@ const FISH_SIZE_BANDS = [
   { at:0.55, label:null,          card:null },          // the ordinary run - says nothing
   { at:0.80, label:"a good one",  card:"a good one" },
   { at:0.94, label:"a big one",   card:"a big one" },
-  { at:1.01, label:"a specimen",  card:"a specimen" }
+  { at:1.01, label:"a specimen",  card:"a specimen" },
+  { at:Infinity, label:"a trophy", card:"a trophy" }     // past the top of its kind: the rare trophy roll (FISH_TROPHY_CHANCE, 03f)
 ];
 function fishSizeBand(species, size){
   if(!species) return FISH_SIZE_BANDS[2];
@@ -32724,7 +32763,8 @@ function rollCastZone(){
    just from a worse spot. */
 function castVerdict(power, centre){
   const d = Math.abs(power - centre);
-  const half = CAST_ZONE_HALF * (typeof assistMult === "function" ? assistMult("fish") : 1);          // the more it has gone against them, the wider the sweet band, quietly (05zzzzzzzzzzzzzzz)
+  const fgp = (G.fishGame && G.fishGame.unit) ? G.fishGame.unit.p : P_YOU;
+  const half = (typeof fishCastHalf === "function" ? fishCastHalf(fgp) : CAST_ZONE_HALF) * (typeof assistMult === "function" ? assistMult("fish") : 1);       // and a better rod (03f)          // the more it has gone against them, the wider the sweet band, quietly (05zzzzzzzzzzzzzzz)
   if(d <= half) return "sweet";
   if(d <= half*CAST_NEAR_MULT) return "near";
   return "fail";
@@ -32991,7 +33031,7 @@ function advanceBoatHop(u){
      waypoints did nothing at all: the boat rowed on to the shoal
      regardless and only the LANDED state's own checks would ever have
      caught it. */
-  const recalled = u.boatOutbound && (G.phase !== "day" || u.order !== "move");
+  const recalled = u.boatOutbound && ((G.phase !== "day" && !u.boatStay) || u.order !== "move");
   if(recalled){
     const dusk = G.phase !== "day";
     u.boatOutbound = false;
@@ -33020,6 +33060,8 @@ function advanceBoatHop(u){
 }
 
 function endBoatTrip(u){
+  const sleepAfter = !!u.boatSleepDay;          // home at dawn after a night on the water: to bed at the hut (03f)
+  u.boatStay = false; u.boatStayNight = false; u.boatSleepDay = false;
   u.boatPhase = null; u.boatQueue = null; u.boatOutbound = null;
   u.boatHouse = u.boatDoor = u.boatLaunch = u.boatShoal = null;
   u.boatWalkT = 0;
@@ -33032,6 +33074,7 @@ function endBoatTrip(u){
      Idle, same as any other autonomous trade handing back control at the
      end of its own errand - the player, or auto mode, picks up from here. */
   u.order = null; u.target = null; u.fishSpot = null; u.fishPhase = null;
+  if(sleepAfter && typeof boatSleepAtHut === "function") boatSleepAtHut(u);
 }
 
 function updateFishermanBoat(u, dt){
@@ -33073,17 +33116,20 @@ function updateFishermanBoat(u, dt){
   }
 
   if(u.onBoat){
+    /* Steered by the player, or the night over (03f): either one moves the boat itself. */
+    if(typeof boatSteer === "function" && boatSteer(u)) return;
     /* Home on whichever comes first: caught three playing it properly,
        been out about as long as this is worth leaving to chance, or the
        player has simply pointed them at something else - the ordinary
        "an order changed" check every autonomous trade in this game uses. */
     const stillWanted = u.order==="gather" && u.target===u.boatShoal;
-    const full = (u.boatCatches||0) >= BOAT_TRIP_CATCHES;
-    const tooLong = (G.t - (u.boatStartT||0)) >= BOAT_TRIP_MAX;
+    const staying = !!u.boatStay;                 // kept out by the player: no catch limit, no clock, not even the dark (03f)
+    const full = !staying && (u.boatCatches||0) >= BOAT_TRIP_CATCHES;
+    const tooLong = !staying && (G.t - (u.boatStartT||0)) >= BOAT_TRIP_MAX;
     // day trips only (asked for 22 Sep) - dusk brings it straight home,
     // same as any other reason the trip ends, so it folds into the ordinary
     // night sweep (05b) the moment they are back on land with nothing to do
-    const nightfall = G.phase !== "day";
+    const nightfall = !staying && G.phase !== "day";
     if(!stillWanted || full || tooLong || nightfall){
       u.onBoat = false;
       u.boatPhase = "hop"; u.boatOutbound = false;
@@ -33216,7 +33262,8 @@ function fishSweetWidth(t){
      together - without it the cast would be a separate little game bolted
      on the front rather than the first half of one. */
   const fg = G.fishGame;
-  const wide = w * (typeof assistMult === "function" ? assistMult("fish") : 1);                          // and the red zone, the same way (05zzzzzzzzzzzzzzz)
+  const wide = w * (typeof assistMult === "function" ? assistMult("fish") : 1)
+                 * (typeof fishRodZone === "function" ? fishRodZone(fg && fg.unit ? fg.unit.p : P_YOU) : 1);          // and a better rod (03f)                          // and the red zone, the same way (05zzzzzzzzzzzzzzz)
   return (fg && fg.cast === "near") ? wide * CAST_NEAR_ZONE_MULT : wide;
 }
 /* 0..100, sweeping back and forth - a plain triangle wave rather than a
@@ -33244,7 +33291,8 @@ function startFishGame(u){
   if(!u || u.p !== P_YOU) return false;
   if(!canPlayFishGame(u)) return false;
   markFisherman(u);      // playing at all is what earns the name, win or lose
-  const sweepPeriod = FISHGAME_SPEEDS[(Math.random()*FISHGAME_SPEEDS.length)|0];
+  const speeds = typeof fishSweepChoices === "function" ? fishSweepChoices(u.p) : FISHGAME_SPEEDS;       // a better line takes the fastest off (03f)
+  const sweepPeriod = speeds[(Math.random()*speeds.length)|0];
   /* A round opens on the CAST now, not the timing bar. The bar is still
      rolled here so the whole round is dealt at once and nothing about it
      depends on how long you took over the flick. */
@@ -33496,8 +33544,8 @@ function showFishCard(caught){
      makes the other two mean anything. */
   const iris = !!f.rare;
   $("fc_name").classList.toggle("iris", iris);
-  sparkleTheCard(iris ? 12 : f.deep ? 6 : caught.dbl ? 5 : 0,
-                 iris ? null : f.deep ? "b" : "g");
+  sparkleTheCard(iris ? 12 : caught.trophy ? 9 : f.deep ? 6 : caught.dbl ? 5 : 0,
+                 iris ? null : f.deep && !caught.trophy ? "b" : "g");
 
   /* The three facts that make a catch a catch rather than a number: what
      kind of fish it is, what it weighed, and what it was worth. "Your
@@ -33520,18 +33568,21 @@ function showFishCard(caught){
   /* A double is the best thing you can do at the water and the card never
      once mentioned it - the reward was real (top-third weight, better odds)
      but entirely invisible. It outranks the other two badges. */
-  if(caught.dbl)         meta += "<br><b>a double - cast and catch both</b>";
+  if(caught.moonstruck)  meta += "<br><b>moonstruck - it glows faintly</b>";
+  if(caught.trophy)      meta += "<br><b>a trophy - bigger than they are meant to grow</b>";
+  else if(caught.dbl)    meta += "<br><b>a double - cast and catch both</b>";
   else if(caught.first)  meta += "<br><b>first of its kind</b>";
   else if(caught.record) meta += "<br><b>your best yet</b>";
   $("fc_meta").innerHTML = meta;
   $("fc_note").textContent = f.note;
   card.classList.toggle("rare", !!f.rare);
-  card.classList.toggle("dbl", !!caught.dbl && !f.rare);
+  card.classList.toggle("dbl", !!(caught.dbl || caught.trophy) && !f.rare);
 
   const cv = $("fc_art");
   const cx = cv.getContext("2d");
   cx.clearRect(0, 0, cv.width, cv.height);
   drawFishPortrait(cx, f, cv.width, cv.height);
+  if(caught.moonstruck && typeof glowFishPortrait === "function") glowFishPortrait(cx, cv.width, cv.height);
 
   /* AND THE SAME THING FOR THE BOTTOM PANEL, which is where it is shown
      (refreshUI, 07). Built from the very same pieces as the card above rather
@@ -33543,16 +33594,17 @@ function showFishCard(caught){
     pc.width = 256; pc.height = 148;
     if(pc.getContext){
       drawFishPortrait(pc.getContext("2d"), f, pc.width, pc.height);
+      if(caught.moonstruck && typeof glowFishPortrait === "function") glowFishPortrait(pc.getContext("2d"), pc.width, pc.height);
       html = '<img class="resicon animalicon" src="' + pc.toDataURL() + '">';
     }
   } catch(e){ html = ""; }
   G.fishCatch = {
     name: f.name, num: $("fc_num").textContent, type: f.type,
     meta: meta.replace(f.type + " · ", ""),      // the kind is already under the name
-    note: f.note, html, rare: !!f.rare, dbl: !!caught.dbl && !f.rare,
+    note: f.note, html, rare: !!f.rare, dbl: !!(caught.dbl || caught.trophy) && !f.rare,
     // placed ONCE, here: the panel is rebuilt whenever anything refreshes it, and
     // sparkles that jumped about each time would read as a fault
-    sparks: Array.from({ length: iris ? 12 : f.deep ? 6 : caught.dbl ? 5 : 0 }, () => ({
+    sparks: Array.from({ length: iris ? 12 : caught.trophy ? 9 : f.deep ? 6 : caught.dbl ? 5 : 0 }, () => ({
       l: 6 + Math.random()*40, t: 10 + Math.random()*78, d: Math.random()*0.55 })),
     tint: iris ? null : f.deep ? "b" : "g"
   };
@@ -33688,6 +33740,8 @@ function fishCandidates(atPool){
     if(!!f.pool !== !!atPool) return false;
     if(f.when === "day"   && isNight) return false;
     if(f.when === "night" && !isNight) return false;
+    if((f.when === "dawn" || f.when === "dusk") && day !== f.when) return false;      // the first and the last light only (03f)
+    if(f.lure && !(typeof fishLureAllows === "function" && fishLureAllows(f))) return false;   // only with its lure tied on (03f)
     if(f.season && f.season !== season) return false;
     return true;
   });
@@ -33797,7 +33851,13 @@ function pickFishSpecies(atPool, tier){
     const from = plain.length ? plain : all;
     return pickFavouringFamiliar(from, who);
   }
-  const scarce = all.filter(f => f.season), common = all.filter(f => !f.season);
+  /* the dawn and dusk fish, on their own roll at their hour (03f) */
+  const timed = all.filter(f => typeof fishTimed === "function" && fishTimed(f));
+  if(timed.length && Math.random() < FISH_TIMED_ODDS*lift) return pickFavouringUnseen(timed, who);
+  /* and the lure fish, with their lure on (03f) */
+  const lured = all.filter(f => f.lure);
+  if(lured.length && Math.random() < FISH_LURE_ODDS*lift) return pickFavouringUnseen(lured, who);
+  const scarce = all.filter(f => f.season), common = all.filter(f => !f.season && !timed.includes(f) && !f.lure);
   const odds = (tier === "precise" ? FISH_SEASONAL_ON_PRECISE : FISH_SEASONAL_ON_SWEET) * lift;
   if(scarce.length && Math.random() < odds)
     return pickFavouringUnseen(scarce, who);
@@ -33833,10 +33893,16 @@ function catchFish(u, tier){
      pickFishSpecies, because by here the species is already chosen.) */
   const dbl = doubleSweet(tier);
   const lo = dbl ? species.sizeMin + (species.sizeMax-species.sizeMin)*0.67 : species.sizeMin;
-  const size = lo + Math.random()*(species.sizeMax-lo);
+  let size = lo + Math.random()*(species.sizeMax-lo);
+  const moonstruck = !species.junk && typeof fishMoonstruckRoll === "function" && fishMoonstruckRoll(atPool);
+  /* A TROPHY (3 Dec): now and then one comes up bigger than its kind is meant
+     to grow, past the top of the book's own range (03f). Likelier on a double. */
+  const trophy = !species.junk && typeof fishTrophyRoll === "function" && fishTrophyRoll(dbl);
+  if(trophy) size = fishTrophySize(species);
   /* A boot feeds nobody. It still counts in the book, still has a weight,
      and still gets its own card - it is a catch, just not a meal. */
-  const amount = species.junk ? 0 : Math.max(1, Math.round(FISH_BASE_FOOD * mult * fisherBonus));
+  const amount = species.junk ? 0 : Math.max(1, Math.round(FISH_BASE_FOOD * mult * fisherBonus
+                                                    * (typeof fishLineTake === "function" ? fishLineTake(u, u.target) : 1)));      // a better line brings more in (03f)
 
   /* THE CREEL. A catch does not teleport into the stores any more - it goes
      on the villager, and when they are carrying FISH_CREEL_FULL of them
@@ -33893,6 +33959,7 @@ function catchFish(u, tier){
   const record = !first && size > entry.best;
   entry.count++;
   if(size > entry.best) entry.best = size;
+  if(moonstruck) entry.moon = (entry.moon || 0) + 1;
 
   if(u.p===P_YOU){
     /* Named by how big a one it was, not just flagged past a threshold -
@@ -33909,6 +33976,8 @@ function catchFish(u, tier){
        diary entries would drown everything else in it. */
     if(species.junk) hint(first ? "An old boot. It goes in the book anyway."
                                 : "Another old boot. There must be a pair down there.");
+    else if(moonstruck && !entry.moonTold){ entry.moonTold = true; tellAndNote(anA(species.name)+", but not like any you have seen: it glows faintly, like the moon on water. A moonstruck one. +"+amount+" food.", "good"); }
+    else if(trophy) tellAndNote("A trophy "+species.name+" - bigger than they are meant to grow, "+size.toFixed(2)+" kg of it. +"+amount+" food.", "good");
     else if(rare) tellAndNote(anA(label)+" - nobody here has landed one of those before. +"+amount+
                           " food, and a catch worth remembering.", "good");
     else if(first) tellAndNote(anA(label)+" - the first anyone here has caught. +"+amount+" food.", "good");
@@ -33933,7 +34002,7 @@ function catchFish(u, tier){
                   "the Fisherman's House is theirs to put up, and nobody else's.", "good");
     }
   }
-  return { key:species.key, name:species.name, size, amount, rare, first, record,
+  return { key:species.key, name:species.name, size, amount, rare, first, record, trophy, moonstruck,
            dbl, junk: !!species.junk, creelFull: (u.creel||0) >= FISH_CREEL_FULL };
 }
 
@@ -33995,8 +34064,10 @@ function fisherCatchSummary(p){
      a fish up. */
   const groups = [
     ["Common",      f => f.when==="any" && !f.junk],
-    ["Seasonal",    f => f.when==="day"  && f.season],
-    ["Night pool",  f => f.when==="night"],
+    ["Seasonal",    f => f.when==="day"  && f.season && !f.lure],
+    ["Night pool",  f => f.when==="night" && !f.lure],
+    ["Dawn and dusk", f => f.when==="dawn" || f.when==="dusk"],
+    ["On a lure",   f => !!f.lure],
     ["Oddities",    f => f.junk]
   ];
   /* The "#lo-hi" that used to be quoted here is gone, and deliberately.
@@ -34073,9 +34144,10 @@ function renderFishPanel(){
       bottom = Math.max(10, Math.round(screenH - topPx - CAST_GAUGE_MIN_H));
     }
     gauge.style.bottom = bottom + "px";
-    const zTop = 100 - (fg.castZone + CAST_ZONE_HALF);
+    const zHalf = typeof fishCastHalf === "function" ? fishCastHalf(fg.unit ? fg.unit.p : P_YOU) : CAST_ZONE_HALF;      // drawn as wide as the rod makes it (03f)
+    const zTop = 100 - (fg.castZone + zHalf);
     $("cg_zone").style.top    = zTop + "%";
-    $("cg_zone").style.height = (CAST_ZONE_HALF*2) + "%";
+    $("cg_zone").style.height = (zHalf*2) + "%";
     $("cg_line").style.top    = (100 - fg.castPower) + "%";
     $("cg_fill").style.height = fg.castPower + "%";
     $("cg_hint").innerHTML = fg.castThrown ? "casting…"
@@ -34266,6 +34338,410 @@ document.getElementById("fc_close").addEventListener("click", closeTheCard);
 document.getElementById("fishcard").addEventListener("pointerdown", (e)=>{
   if(G.fishGame && G.fishGame.phase === "card") e.stopPropagation();
 });
+
+/* ============================================================
+   FISHING, BORROWED FROM THE COSY FISHING GAMES  (3 Dec)
+   ============================================================
+   The user looked at Cast n Chill, Dredge and Wild n Chill and picked what
+   to bring over (3 Dec). Each piece is here, each with its own heading:
+
+     THE DOG ON THE JETTY   a village dog goes and sits by the fisherman
+                            while they fish, and is pleased with each catch
+                            (Cast n Chill's dog in the boat).
+     THE CATCH HELD UP      the fish lifted on the line while its card shows;
+     AND THE TROPHY         and now and then one past the top of its kind.
+     DAWN AND DUSK          four fish that only bite in the first or the last
+                            light, and "moonstruck" fish: any kind, now and
+                            then, faintly glowing, at the night pool or on a
+                            foggy night (Dredge's odd catches, made gentle).
+     LURES                  five, bought at the Fisherman's House; each brings
+                            two new fish, one by day and one by night, that
+                            will only take that lure (Cast n Chill's lures).
+     THE ROD AND THE LINE   two rods and two lines, bought in turn at the house:
+                            a rod widens the cast's mark and the red zone, a
+                            line slows the bar and brings more in each time.
+     THE ROWING BOAT        while it is out: tap a shoal or open water to row
+                            there, and keep it out all night; at the next dawn
+                            they row in and sleep the day at the hut.
+
+   The fishing itself is 03e; this file only adds to it, through small hooks
+   there (named where they are), so 03e reads as it did.
+   ============================================================ */
+
+/* ---------- THE DOG ON THE JETTY ----------
+   One dog at a time keeps the fisherman company at the bank: trots over,
+   sits beside them on the land side, and hops up when a fish comes in (the
+   reel, so a passive catch counts as well as a played one). It goes when
+   they stop fishing, take the boat, or the day ends, or after a good long
+   sit; the ordinary dog life (05i) picks it up from there. Only the
+   player's dogs, and only ever from idle, so it never cuts across a game of
+   fetch or a walk to the kennel. */
+const DOG_FISHER_CHANCE = 0.03;      // per second, per idle dog, while somebody is fishing: about half a minute
+const DOG_FISHER_STAY   = 150;       // seconds sat at the bank before it wanders off on its own
+const DOG_FISHER_R      = 13;        // how far from the angler it sits
+
+/* the spot beside the angler, on the land side of them: away from the water, a little round to one side */
+function dogFisherSpot(u){
+  const t = u.target || u;
+  const away = Math.atan2(u.y - t.y, u.x - t.x);
+  for(const off of [0.9, -0.9, 0.5, -0.5, 1.4, -1.4, 0]){
+    const a = away + off, x = u.x + Math.cos(a)*DOG_FISHER_R, y = u.y + Math.sin(a)*DOG_FISHER_R*0.8;
+    if(!isWater(x, y) && !blocked(x, y, null, false)) return { x, y };
+  }
+  return null;
+}
+/* Called for every dog from the top of its tick (05i). True when it has
+   handled the dog this frame and the ordinary decisions should be skipped. */
+function dogFisherStep(d, dt){
+  if(d.p !== P_YOU) return false;
+  if(d.fisherFor){
+    const u = G.units.find(x => x.id === d.fisherFor);
+    d.fisherT = (d.fisherT || 0) - dt;
+    const still = u && u.hp > 0 && fishingJob(u) && !u.onBoat && !u.boatPhase && G.phase === "day" && d.fisherT > 0;
+    if(!still){ d.fisherFor = null; d.state = "idle"; d.stateT = 0.5 + Math.random(); d.dest = null; d.moving = false; return true; }
+    if(d.state === "tofisher"){
+      if(dogWalk(d, dt, DOG_TROT)){ d.state = "sit"; d.moving = false; d.face = u.x > d.x ? 1 : -1; }
+      return true;
+    }
+    // a fish on the way in: up on its feet for a moment, tail going
+    const reeling = u.fishPhase === "reel";
+    if(reeling && !d.fisherSawReel && d.state === "sit"){ d.state = "prance"; d.stateT = 1.1; d.tail = 1.5; }
+    d.fisherSawReel = reeling;
+    if(d.state === "prance"){ d.walk += dt*4; d.moving = false; if(d.stateT <= 0) d.state = "sit"; return true; }
+    d.state = "sit"; d.moving = false; d.face = u.x > d.x ? 1 : -1;
+    return true;
+  }
+  if(d.state !== "idle" || G.phase !== "day" || d.atHearth || inABallGame(d)) return false;
+  if(Math.random() >= DOG_FISHER_CHANCE*dt) return false;
+  const u = livingFisherman(P_YOU);
+  if(!u || !fishingJob(u) || u.onBoat || u.boatPhase || !(u.working > 0)) return false;
+  if((G.villageDogs || []).some(o => o.fisherFor === u.id)) return false;
+  const spot = dogFisherSpot(u); if(!spot) return false;
+  d.fisherFor = u.id; d.fisherT = DOG_FISHER_STAY; d.fisherSawReel = false;
+  d.dest = spot; d.state = "tofisher"; d.stateT = 99;
+  return true;
+}
+
+/* ---------- THE CATCH HELD UP, AND THE TROPHY ----------
+   The user: "a small rare chance of getting a trophy fish, so a slightly
+   bigger size variation for every fish". A trophy is past the top of that
+   kind's own range (8-30% over sizeMax), so it lands in its own size band
+   (FISH_SIZE_BANDS' last, "a trophy") and in the book's best, by the same
+   paths every catch takes. Played rounds only (catchFish); twice as likely
+   on a double. */
+const FISH_TROPHY_CHANCE = 0.03;
+const FISH_TROPHY_OVER = [1.08, 1.30];
+function fishTrophyRoll(dbl){ return Math.random() < FISH_TROPHY_CHANCE*(dbl ? 2 : 1); }
+function fishTrophySize(species){ return species.sizeMax*(FISH_TROPHY_OVER[0] + Math.random()*(FISH_TROPHY_OVER[1] - FISH_TROPHY_OVER[0])); }
+
+/* While the catch card is up (resolveFishRound puts the round in its "card"
+   phase), the angler holds the fish up: rod up over the shoulder, the fish on
+   a short line in front of them, turning a little. Its size on the line goes
+   with its size for its kind, so a trophy is a visibly bigger fish. Called
+   from drawHeld (04e) in the angler's own frame; true when it drew. */
+function drawHeldUpCatch(u, hx, hy, H){
+  const fg = G.fishGame;
+  if(!fg || fg.unit !== u || fg.phase !== "card" || !fg.result || !fg.result.fish) return false;
+  const c = fg.result.fish, f = fishTypeByKey(c.key);
+  const span = Math.max(0.01, f.sizeMax - f.sizeMin), frac = Math.max(0, (c.size - f.sizeMin)/span);
+  const L = H*(0.16 + 0.10*Math.min(1, frac) + (c.trophy ? 0.12 : 0));       // nose to tail: a trophy is plainly the bigger fish
+  const side = u.dir === "side" ? (u.face < 0 ? -1 : 1) : 1;
+  const tipX = hx + side*H*0.22, tipY = hy - H*0.78;
+  ctx.strokeStyle = "#6b4f30"; ctx.lineWidth = Math.max(1.0, H*0.032);
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tipX, tipY); ctx.stroke();
+  const sway = Math.sin(G.t*3 + u.id)*0.25, fx = tipX + side*H*0.02, fy = tipY + H*0.18;
+  ctx.strokeStyle = "rgba(238,243,248,.7)"; ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(fx, fy); ctx.stroke();
+  ctx.save(); ctx.translate(fx, fy + L*0.5); ctx.rotate(Math.PI/2 + sway);       // hung by the mouth, head up
+  if(c.moonstruck){ ctx.fillStyle = "rgba(150,220,255,.35)"; ctx.beginPath(); ctx.ellipse(0, 0, L*0.75, L*0.38, 0, 0, 6.283); ctx.fill(); }
+  ctx.fillStyle = f.col || "#8fb4c4";
+  ctx.beginPath(); ctx.ellipse(0, 0, L*0.5, L*0.2, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = f.belly || "#dde3e6";
+  ctx.beginPath(); ctx.ellipse(0, L*0.07, L*0.38, L*0.09, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = f.col || "#8fb4c4";
+  ctx.beginPath(); ctx.moveTo(L*0.42, 0); ctx.lineTo(L*0.66, -L*0.18); ctx.lineTo(L*0.66, L*0.18); ctx.closePath(); ctx.fill();     // the tail
+  ctx.fillStyle = "#1c1a17"; ctx.beginPath(); ctx.arc(-L*0.34, -L*0.04, Math.max(0.35, L*0.035), 0, 6.283); ctx.fill();          // the eye
+  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = Math.max(0.3, L*0.03);
+  ctx.beginPath(); ctx.moveTo(-L*0.25, -L*0.12); ctx.lineTo(L*0.15, -L*0.13); ctx.stroke();                                          // the wet shine along its back
+  ctx.restore();
+  return true;
+}
+
+/* ---------- DAWN AND DUSK, AND THE MOONSTRUCK ----------
+   Four new kinds, numbered on from the hundred, that keep to an hour rather
+   than a season: two at dawn, two at dusk (timeOfDay, 05b). The dawn pair want
+   a line out before the village is up - the Fish Weir's lamp, or a night on
+   the boat. They have their own roll in pickFishSpecies (FISH_TIMED_ODDS) so
+   a short window is still worth fishing, rather than sitting at the bottom of
+   the commons' weighting. */
+const FISH_TIMED = [
+  { key:"dawndace", name:"Dawn Dace", num:101, when:"dawn", season:null, sizeMin:0.12, sizeMax:0.30,
+    type:"Shoal fish", shape:"slim", col:"#c9a98a", belly:"#f4e6d8",
+    note:"Only rises in the first grey light, while the water is still flat and the mist is lying on it." },
+  { key:"hazepike", name:"Haze Pike", num:102, when:"dawn", season:null, sizeMin:0.30, sizeMax:0.70,
+    type:"Predator", shape:"long", col:"#9aa6b0", belly:"#e8eef2",
+    note:"A long pale hunter that takes the last of the night's flies off the surface, and is gone when the sun is." },
+  { key:"gloaming", name:"Gloaming Grayling", num:103, when:"dusk", season:null, sizeMin:0.25, sizeMax:0.55,
+    type:"Shoal fish", shape:"scaled", col:"#7a6f8a", belly:"#e2d8ea",
+    note:"Its tall fin catches the last red of the evening. By full dark it has gone down again." },
+  { key:"emberrudd", name:"Ember Rudd", num:104, when:"dusk", season:null, sizeMin:0.18, sizeMax:0.40,
+    type:"Shoal fish", shape:"deep", col:"#b8643a", belly:"#f0d8b8",
+    note:"Bronze in the sunset, and it bites best when the swallows are down low over the water." }
+];
+for(const f of FISH_TIMED) if(!FISH_TYPES.some(x => x.key === f.key)) FISH_TYPES.push(f);
+const FISH_TIMED_ODDS = 0.25;              // per catch at the right hour, before the commons
+function fishTimed(f){ return f.when === "dawn" || f.when === "dusk"; }
+
+/* Moonstruck: any kind may come up faintly glowing, at the night pool or on
+   a foggy night. Not a new fish in the book - the same fish, odd - so it is
+   counted on that fish's own entry (fishLog[key].moon) and shown there. */
+const FISH_MOONSTRUCK_CHANCE = 0.07;
+function fishMoonstruckRoll(atPool){
+  const foggyNight = typeof foggyOut === "function" && foggyOut() && timeOfDay() === "night";
+  return (atPool || foggyNight) && Math.random() < FISH_MOONSTRUCK_CHANCE;
+}
+/* a cool glow laid over a drawn portrait (the card and the panel) */
+function glowFishPortrait(cx, w, h){
+  cx.save(); cx.globalCompositeOperation = "source-atop";
+  cx.fillStyle = "rgba(150,215,255,.28)"; cx.fillRect(0, 0, w, h);
+  cx.globalCompositeOperation = "destination-over";
+  const g = cx.createRadialGradient(w/2, h/2, 2, w/2, h/2, Math.max(w, h)*0.55);
+  g.addColorStop(0, "rgba(150,215,255,.55)"); g.addColorStop(1, "rgba(150,215,255,0)");
+  cx.fillStyle = g; cx.fillRect(0, 0, w, h);
+  cx.restore();
+}
+
+/* ---------- LURES ----------
+   The user: "have these as upgrades from the fisherman house and add 5 kinds
+   of lure and 10 new fish, 2 for each lure to catch, one during the day and
+   one at night". Bought once each at the Fisherman's House (fishHouseButtons,
+   from its panel in 07); one is tied on at a time (pl.lure), and while it is,
+   its two fish can bite - by day the day one, by night the night one - on
+   their own roll ahead of the commons (FISH_LURE_ODDS), favouring whichever
+   is not in the book yet. Kept on the player (pl.lures, pl.lure), which is
+   rebuilt with every new match and saved with it; an older save simply has
+   none yet. */
+const FISH_LURES = [
+  { key:"worm",    name:"red worm",       cost:{ food:30, wood:15 },            about:"A fat red worm from the field's edge. The bottom-feeders cannot leave one alone." },
+  { key:"fly",     name:"feathered fly",  cost:{ food:20, wood:35, know:20 },   about:"Tied from a hen's feather and a twist of thread. It sits on the surface like something that fell in." },
+  { key:"spinner", name:"silver spinner", cost:{ wood:30, stone:30, know:30 },  about:"A blade of polished tin that turns as it comes in, and flashes. The hunters chase it." },
+  { key:"paste",   name:"bread paste",    cost:{ food:60, know:20 },            about:"Yesterday's loaf, kneaded with a drop of honey. The big slow carp come up for it." },
+  { key:"bead",    name:"glow bead",      cost:{ stone:40, gold:30, know:40 },  about:"A bead of the pale stone that holds the light. Shines after dark, and the shy ones come to see." }
+];
+const FISH_LURE_ODDS = 0.20;            // per catch with the right lure on, before the commons
+const FISH_LURED = [
+  { key:"coppertench", name:"Copper Tench",  num:105, when:"day",   lure:"worm",    season:null, sizeMin:0.32, sizeMax:0.74,
+    type:"Bottom-feeder", shape:"deep",      col:"#8a6a34", belly:"#e6d2a4",
+    note:"Burnished like an old pan and slow as one, it noses along the bottom for anything that wriggles." },
+  { key:"mudloach",    name:"Mud Loach",     num:106, when:"night", lure:"worm",    season:null, sizeMin:0.08, sizeMax:0.24,
+    type:"Bottom-feeder", shape:"whiskered", col:"#5a4c36", belly:"#c8b894",
+    note:"Comes out of the silt after dark, all whiskers, and takes a worm as if it had been waiting all day for one." },
+  { key:"sedgetrout",  name:"Sedge Trout",   num:107, when:"day",   lure:"fly",     season:null, sizeMin:0.26, sizeMax:0.60,
+    type:"Predator",      shape:"spotted",   col:"#6e7a4c", belly:"#e8e0b8",
+    note:"Lies under the reeds and rises to a fly with a little ring on the water, and then it is on." },
+  { key:"mothchub",    name:"Moth Chub",     num:108, when:"night", lure:"fly",     season:null, sizeMin:0.30, sizeMax:0.68,
+    type:"Shoal fish",    shape:"scaled",    col:"#7c7466", belly:"#e4ddd0",
+    note:"Takes the moths that fall from the lanterns, and anything that looks like one." },
+  { key:"flashperch",  name:"Flash Perch",   num:109, when:"day",   lure:"spinner", season:null, sizeMin:0.24, sizeMax:0.52,
+    type:"Predator",      shape:"barred",    col:"#7a8a52", belly:"#f0e4b0",
+    note:"Chases anything that glints, and will hit a spinner three times before it learns." },
+  { key:"glinteel",    name:"Glint Eel",     num:110, when:"night", lure:"spinner", season:null, sizeMin:0.40, sizeMax:1.10,
+    type:"Predator",      shape:"long",      col:"#4a5a62", belly:"#c8d4d8",
+    note:"Follows a turning blade up through the dark water, a long grey ribbon, and takes it right at the bank." },
+  { key:"millcarp",    name:"Mill Carp",     num:111, when:"day",   lure:"paste",   season:null, sizeMin:0.80, sizeMax:2.40,
+    type:"Bottom-feeder", shape:"deep",      col:"#b08a3c", belly:"#f0dcae",
+    note:"Grew fat on the miller's spilt flour, and has never forgotten the taste of bread." },
+  { key:"ghostcarp",   name:"Ghost Carp",    num:112, when:"night", lure:"paste",   season:null, sizeMin:0.90, sizeMax:2.80,
+    type:"Bottom-feeder", shape:"deep",      col:"#d8d4c8", belly:"#f4f2ea",
+    note:"Pale as milk, it drifts up out of the deep at night. People who see one tend to stop talking." },
+  { key:"sunrudd",     name:"Sunbead Rudd",  num:113, when:"day",   lure:"bead",    season:null, sizeMin:0.18, sizeMax:0.42,
+    type:"Shoal fish",    shape:"scaled",    col:"#c88a3a", belly:"#f8e4b8",
+    note:"Gold on the flanks and red in the fins, it goes for the bead as if it were a bit of the sun." },
+  { key:"lanternchub", name:"Lantern Chub",  num:114, when:"night", lure:"bead",    season:null, sizeMin:0.34, sizeMax:0.80,
+    type:"Shoal fish",    shape:"glowing",   col:"#5a7a8a", belly:"#d8ecf0",
+    note:"A soft light comes up through the water towards the glowing bead, and it is this fish, and it is hungry." }
+];
+for(const f of FISH_LURED) if(!FISH_TYPES.some(x => x.key === f.key)) FISH_TYPES.push(f);
+
+function fishLureByKey(k){ return FISH_LURES.find(l => l.key === k) || null; }
+function fishLureName(k){ const l = fishLureByKey(k); return l ? l.name : k; }
+/* whose line it is: the round's angler, or the player */
+function fishLureOn(p){ const pl = G.players[p === undefined ? P_YOU : p]; return (pl && pl.lure) || null; }
+function fishLureAllows(f){
+  const who = (G.fishGame && G.fishGame.unit) ? G.fishGame.unit.p : P_YOU;
+  return !!f.lure && fishLureOn(who) === f.lure;
+}
+function buyLure(p, key){
+  const pl = G.players[p], l = fishLureByKey(key);
+  if(!pl || !l || (pl.lures && pl.lures[key]) || !canAfford(pl, l.cost)) return false;
+  pay(pl, l.cost);
+  pl.lures = pl.lures || {}; pl.lures[key] = true;
+  pl.lure = key;                                     // tied straight on: you bought it to use it
+  if(p === P_YOU) tellAndNote("A " + l.name + " for the tackle box, and tied on. " + l.about, "good");
+  return true;
+}
+function tieOnLure(p, key){
+  const pl = G.players[p];
+  if(!pl) return false;
+  if(key === null){ pl.lure = null; if(p === P_YOU) hint("Plain hook again, no lure."); return true; }
+  if(!(pl.lures && pl.lures[key])) return false;
+  pl.lure = key;
+  if(p === P_YOU) hint("The " + fishLureName(key) + " is tied on.");
+  return true;
+}
+
+/* ---------- THE ROD AND THE LINE ----------
+   "It makes fishing easier and quicker." Each is a ladder of two, bought in
+   order at the house (pl.rod, pl.line: 0 none, 1, 2):
+     the rod   widens the cast's sweet band and the timing bar's red zone
+               (castVerdict and fishSweetWidth, 03e; drawn wider on the
+               gauge too, so what you see is what counts);
+     the line  takes the fastest sweeps off the timing bar (startFishGame's
+               pick from FISHGAME_SPEEDS) and brings a little more in with
+               every catch at the water, played or passive (the gather
+               tick's take, 03c) - the quicker half. */
+const FISH_RODS = [
+  { name:"ash rod",        cost:{ wood:70, know:25 },            zone:1.20, about:"Springier than the old hazel. The cast goes where you meant it to, and you feel the bite sooner." },
+  { name:"split-cane rod", cost:{ wood:100, gold:40, know:60 },  zone:1.40, about:"Six strips of cane glued into one, the way the old anglers made them. Forgiving, and a joy to cast." }
+];
+const FISH_LINES = [
+  { name:"braided line",   cost:{ food:40, wood:20, know:30 },   slow:0.35, take:1.15, about:"Three threads plaited and waxed. It does not snap, so you can take your time bringing a fish in." },
+  { name:"silk line",      cost:{ gold:50, know:70 },            slow:0.65, take:1.30, about:"Fine as a hair and strong as wire. Fish do not see it, and more of them come in." }
+];
+function fishRodLevel(p){ const pl = G.players[p === undefined ? P_YOU : p]; return Math.max(0, Math.min(FISH_RODS.length, (pl && pl.rod) || 0)); }
+function fishLineLevel(p){ const pl = G.players[p === undefined ? P_YOU : p]; return Math.max(0, Math.min(FISH_LINES.length, (pl && pl.line) || 0)); }
+function fishRodZone(p){ const k = fishRodLevel(p); return k ? FISH_RODS[k - 1].zone : 1; }
+function fishCastHalf(p){ return CAST_ZONE_HALF*fishRodZone(p); }
+/* the sweeps a round may pick: the fastest share struck off by the line */
+function fishSweepChoices(p){
+  const k = fishLineLevel(p); if(!k) return FISHGAME_SPEEDS;
+  return FISHGAME_SPEEDS.slice(Math.floor(FISHGAME_SPEEDS.length*FISH_LINES[k - 1].slow));
+}
+/* the gather tick's take at the water (03c) */
+function fishLineTake(u, n){
+  if(!u || !n || !n.water) return 1;
+  const k = fishLineLevel(u.p); return k ? FISH_LINES[k - 1].take : 1;
+}
+function buyFishGear(p, which){
+  const pl = G.players[p]; if(!pl) return false;
+  const list = which === "rod" ? FISH_RODS : FISH_LINES, lvl = which === "rod" ? fishRodLevel(p) : fishLineLevel(p);
+  const next = list[lvl]; if(!next || !canAfford(pl, next.cost)) return false;
+  pay(pl, next.cost);
+  pl[which] = lvl + 1;
+  if(p === P_YOU) tellAndNote("A " + next.name + " for the fisherman. " + next.about, "good");
+  return true;
+}
+
+/* The Fisherman's House panel's own buttons (07 calls this beside the Catch book). */
+function fishHouseButtons(b, addBtn){
+  const pl = G.players[b.p];
+  if(b.p !== P_YOU || !pl) return;
+  const rod = FISH_RODS[fishRodLevel(b.p)], line = FISH_LINES[fishLineLevel(b.p)];
+  if(rod)  addBtn("\ud83c\udfa3 Buy the " + rod.name,  costStr(rod.cost) + " - easier: a wider mark to cast for and a wider red zone", canAfford(pl, rod.cost), () => { buyFishGear(b.p, "rod"); refreshUI(); });
+  if(line) addBtn("\ud83e\uddf5 Buy the " + line.name, costStr(line.cost) + " - quicker: a slower bar, and more fish in each catch", canAfford(pl, line.cost), () => { buyFishGear(b.p, "line"); refreshUI(); });
+  for(const l of FISH_LURES){
+    const have = pl.lures && pl.lures[l.key];
+    if(!have) addBtn("\ud83e\ude9d Buy the " + l.name, costStr(l.cost) + " - " + l.about, canAfford(pl, l.cost), () => { buyLure(b.p, l.key); refreshUI(); });
+    else if(pl.lure !== l.key) addBtn("\ud83e\ude9d Tie on the " + l.name, "two fish will only take this", true, () => { tieOnLure(b.p, l.key); refreshUI(); });
+  }
+  if(pl.lure) addBtn("Take the " + fishLureName(pl.lure) + " off", "tied on now; back to a plain hook", true, () => { tieOnLure(b.p, null); refreshUI(); });
+}
+
+/* ---------- THE ROWING BOAT, STEERED AND KEPT OUT ----------
+   The user: "make it so you can control the rowing boat if it is already out
+   there, you can keep it out there, make the fisherman keep fishing over
+   night but then the next dawn they automatically take the boat in and go to
+   sleep in the fisherman hut for the next day."
+
+   The trip itself is 03e's (fetch the boat, row out, fish a shoal, row home).
+   While the fisherman is out on it:
+     steering    a tap on another shoal, or on open water (the shoal nearest
+                 the tap), rows the boat there instead of bringing it home -
+                 boatSteer, asked first thing every frame of the "on the boat"
+                 state, turns the player's fresh order into a new outbound hop;
+     staying     "Stay out tonight" on their panel (u.boatStay) lifts the
+                 trip's three reasons to come home - three catches, the clock,
+                 and the dark - and onNightShift (02a) counts them as on a
+                 night shift, so every night rule that spares a shift spares
+                 them and they fish on by lantern-light;
+     the dawn    once a night has been spent out (u.boatStayNight), late in
+                 the next dawn - after the dawn fish have had their chance -
+                 they row in by themselves (u.boatSleepDay), and endBoatTrip
+                 sends them to bed at the Fisherman's House until the dawn
+                 after (boatSleepAtHut: restingOff, the same unwakeable day in
+                 bed that night fishing already costs). */
+const BOAT_STEER_REACH = 220;              // px from a tap on open water to the shoal it means
+const BOAT_HOME_AT_DAWN = 0.6;             // how far through the dawn they stay before rowing in
+
+function boatStartHop(u, to){
+  u.boatShoal = to;
+  u.boatPhase = "hop"; u.boatOutbound = true;
+  u.order = "move"; u.target = null; u.path = null;      // "move" is what the outbound hop expects (advanceBoatHop's recall check)
+  u.fishConfirmed = true;                                 // they are already fishing: no waiting for a Gather tap at the new spot
+  u.boatQueue = [{ x: to.x, y: to.y }];
+  advanceBoatHop(u);
+}
+function boatSteer(u){
+  if(!u.onBoat || u.boatPhase !== "fishing") return false;
+  // a night spent out: in late in the dawn, and to bed
+  if(u.boatStay && G.phase !== "day") u.boatStayNight = true;
+  const dawnSpan = DAY_AT - DAWN_AT;
+  if(u.boatStay && u.boatStayNight && timeOfDay() === "dawn" && G.dayF >= DAWN_AT + dawnSpan*BOAT_HOME_AT_DAWN){
+    u.boatSleepDay = true; u.boatStay = false;
+    u.onBoat = false; u.boatPhase = "hop"; u.boatOutbound = false;
+    u.boatQueue = [u.boatLaunch, u.boatDoor];
+    advanceBoatHop(u);
+    if(u.p === P_YOU) hint((u.nightName || "The fisherman") + " rows in with the first light, and goes to sleep it off at the hut.");
+    return true;
+  }
+  const shoalNear = (x, y, reach) => {
+    let best = null, bd = reach;
+    for(const n of G.nodes){ if(!n.isNode || !n.water || !(n.amt > 0)) continue; const d = Math.hypot(n.x - x, n.y - y); if(d < bd){ bd = d; best = n; } }
+    return best;
+  };
+  let to = null;
+  if(u.order === "gather" && u.target && u.target.isNode && u.target.water && u.target !== u.boatShoal) to = u.target;
+  else if(u.order === "move" && typeof u.tx === "number" && isWater(u.tx, u.ty)){
+    to = shoalNear(u.tx, u.ty, BOAT_STEER_REACH);
+    if(!to){
+      if(u.p === P_YOU) hint("Nothing showing out there. They stay where the fish are.");
+      u.order = "gather"; u.target = u.boatShoal;
+      return true;
+    }
+  }
+  if(!to) return false;
+  if(to === u.boatShoal){ u.order = "gather"; u.target = to; return true; }
+  if(!lineClear(u.x, u.y, to.x, to.y, null, true)){
+    if(u.p === P_YOU) hint("There is land in the way. They can't row there from here.");
+    u.order = "gather"; u.target = u.boatShoal;
+    return true;
+  }
+  boatStartHop(u, to);
+  if(u.p === P_YOU) hint((u.nightName || "The fisherman") + " rows over to it.");
+  return true;
+}
+/* home at dawn after a night out: to bed at the Fisherman's House, for the day */
+function boatSleepAtHut(u){
+  const hut = u.boatHouse && u.boatHouse.hp > 0 ? u.boatHouse : (typeof nearestFisherHouse === "function" ? nearestFisherHouse(u) : null);
+  if(!hut){ if(typeof sendToRest === "function") sendToRest(u, true); return; }
+  u.home = hut;
+  u.homeSpot = { x: hut.x, y: hut.y + (hut.h || 1)*TILE/2 + 6 };
+  u.order = "home"; u.target = hut; u.path = null;
+  u.dayOrder = null; u.dayTarget = null; u.daySite = null;
+  u.restingOff = true; u.restUntilDay = (G.dayNo || 0) + 1;
+}
+/* the boat's own line on the fisherman's panel (07) */
+function boatButtons(u, addBtn){
+  if(!u.onBoat || u.p !== P_YOU) return;
+  addBtn(u.boatStay ? "Bring in at dawn" : "Stay out tonight",
+         u.boatStay ? "out all night, home at first light" : "fish on through the dark; sleep the next day at the hut",
+         true, () => {
+           u.boatStay = !u.boatStay;
+           hint(u.boatStay ? (u.nightName || "The fisherman") + " will stay out on the water all night. Tap a shoal or open water to row them somewhere else."
+                           : (u.nightName || "The fisherman") + " will come in as usual.");
+           refreshUI();
+         });
+}
 
 /* ---------- combat ---------- */
 function shoot(from, to, dmg, cls){
@@ -62174,6 +62650,8 @@ function drawHeld(u, hx, hy, H, atk, pl, backView, bhx, bhy){
         ctx.restore();
         break;
       }
+      /* THE CATCH HELD UP (3 Dec, 03f): while its card is showing, the fish is lifted on a short line for everyone to see */
+      if(fishing && typeof drawHeldUpCatch === "function" && drawHeldUpCatch(u, hx, hy, H)) break;
       if(fishing){
         const phase = u.working ? (u.fishPhase||"wait") : "shoulder";
         if(phase==="shoulder"){
@@ -70328,7 +70806,7 @@ function tryMiddayBreak(u, dt){
     /* Not while the village is settling in. It is pure ambience - it says
        nothing the clock in the corner is not already saying - and on day
        one it is one of only a dozen lines the player gets. */
-    if(!settlingIn()) hint(pickLine(MIDDAY_LINES, "midday"));
+    if(!settlingIn() && clockLineToday("midday")) hint(pickLine(MIDDAY_LINES, "midday"));
   }
   return true;
 }
@@ -80636,6 +81114,20 @@ const RESTED_TAILS = [
   "# are ready for the day."
 ];
 
+/* THE CLOCK, SAID OUT LOUD (17 Dec). A year of bot play: about twenty lines a day at the top of the screen, and four or five of them every single day were the
+   clock - dusk, night, dawn, midday, the children called in. Rotating the words kept each one under hintIsRepeat's bar, but the THING was said daily, and the day oval
+   already says it. So for the first CLOCK_LINES_FULL_DAYS days they are said every day (they teach the shape of a day), and after that each kind only on one day in
+   CLOCK_LINES_EVERY - staggered, so no day gets them all at once. Deterministic: no random roll, nothing saved. */
+let CLOCK_LINES_ON = true;
+const CLOCK_LINES_FULL_DAYS = 7, CLOCK_LINES_EVERY = 4;
+const CLOCK_LINE_OFFSET = { dusk: 0, dawn: 1, night: 2, midday: 3, children: 2 };
+function clockLineToday(kind){
+  if(!CLOCK_LINES_ON || typeof G === "undefined" || !G) return true;
+  const day = G.dayNo || 0;
+  if(day < CLOCK_LINES_FULL_DAYS) return true;
+  return (day + (CLOCK_LINE_OFFSET[kind] || 0)) % CLOCK_LINES_EVERY === 0;
+}
+
 /* Pick a line, but never the one used last time - repeating immediately is
    what makes a rotation feel like no rotation at all. */
 function pickLine(list, key){
@@ -80994,19 +81486,47 @@ function homeDoorSpot(u, home, lane, row){
 let REHOME_ON = true;
 const REHOME_MIN_WALK = TILE*8;          // they must be at least this far from their own house, as the crow flies
 const REHOME_RATIO = 0.55;               // and the new one at most this share of that distance
-const REHOME_COOLDOWN_DAYS = 3;
+const REHOME_COOLDOWN_DAYS = 7;          // 17 Dec: was 3 - a year's play had one villager move four times
+/* 17 Dec (a year of bot play: 17 "has moved into the house" lines, one villager four times). Where somebody stands at ONE dusk is not where they work: the player moves
+   people between jobs, and every new job was a new house. Now the place that counts is their workplace building if they have one, and otherwise the spot they stood on
+   at dusk only when it is the same spot (within REHOME_SAME_SPOT) as at their last dusk - two evenings running at the same work. And one line in the book per evening,
+   naming everybody who moved, instead of a line each. */
+const REHOME_SAME_SPOT = TILE*5;
+function rehomeAnchor(u){
+  const wp = u.workplace;
+  if(wp && wp.hp > 0 && typeof wp.x === "number") return { x: wp.x, y: wp.y };
+  const last = u._rehomeSpot, day = G.dayNo || 0;
+  u._rehomeSpot = { x: u.x, y: u.y, day };
+  if(!last || last.day === day || day - last.day > 2) return null;
+  if(Math.hypot(last.x - u.x, last.y - u.y) > REHOME_SAME_SPOT) return null;
+  return { x: u.x, y: u.y };
+}
+function rehomeDiaryLine(u){
+  const day = G.dayNo || 0, name = (typeof villagerName === "function" && villagerName(u)) || "A villager";
+  let rb = G._rehomeBatch;
+  if(!rb || rb.day !== day || !rb.entry || (G.diary || []).indexOf(rb.entry) < 0){
+    if(!noteInDiary(name + " has moved into a house nearer their work: a much shorter walk home.", "plain")) return;
+    G._rehomeBatch = rb = { day, names: [name], entry: G.diary[G.diary.length - 1] };
+    return;
+  }
+  rb.names.push(name);                                  // nobody moves twice in an evening (the cooldown), so no repeats
+  const n = rb.names.map((x, i) => i && x === "A villager" ? "another" : x), list = n.length === 2 ? n[0] + " and " + n[1] : n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
+  rb.entry.text = list + " have moved into houses nearer their work: a much shorter walk home.";
+}
 function rehomeCheck(u){
   if(!REHOME_ON || u.type !== "villager" || !u.houseId || u.coupleHome || u.roughing) return false;
   if((G.dayNo||0) - (u.rehomedDay === undefined ? -99 : u.rehomedDay) < REHOME_COOLDOWN_DAYS) return false;
   const mine = G.bldgs.filter(b=>b.p===u.p && b.done && b.type==="house" && b.hp>0);
   const own = mine.find(b=>b.id===u.houseId);
   if(!own) return false;
-  const dOwn = Math.hypot(own.x-u.x, own.y-u.y);
+  const at = rehomeAnchor(u);
+  if(!at) return false;
+  const dOwn = Math.hypot(own.x-at.x, own.y-at.y);
   if(dOwn < REHOME_MIN_WALK) return false;
   let best = null, bd = dOwn*REHOME_RATIO;
   for(const b of mine){
     if(b === own) continue;
-    const d = Math.hypot(b.x-u.x, b.y-u.y);
+    const d = Math.hypot(b.x-at.x, b.y-at.y);
     if(d >= bd) continue;
     const taken = G.units.filter(w=>w!==u && (w.home===b || w.houseId===b.id)).length;
     if(taken >= HOUSE_ROOM) continue;
@@ -81014,8 +81534,7 @@ function rehomeCheck(u){
   }
   if(!best) return false;
   u.houseId = best.id; u.rehomedDay = G.dayNo || 0;
-  if(u.p === P_YOU && typeof noteInDiary === "function" && typeof villagerName === "function")
-    noteInDiary((villagerName(u) || "A villager") + " has moved into the house out by " + (u.workplace && BLDG[u.workplace.type] ? "the " + BLDG[u.workplace.type].name.toLowerCase() : "where they work") + ": a much shorter walk home.", "plain");
+  if(u.p === P_YOU && typeof noteInDiary === "function") rehomeDiaryLine(u);
   return true;
 }
 
@@ -85393,7 +85912,7 @@ function updatePlayers(dt){
     /* Gone. Whatever they took, they took. */
     if(tr.thief){
       const pl = G.players[P_YOU];
-      const took = Math.min(pl.res.gold||0, 40 + Math.floor(Math.random()*50));
+      const took = Math.floor(Math.min(pl.res.gold||0, 40 + Math.floor(Math.random()*50)));
       if(took > 0){
         pl.res.gold -= took;
         tellAndNote("The players are away down the road, and so is "+took+" gold. Everybody "+
@@ -90969,7 +91488,7 @@ const DEEDS = [
     line:"Fifty souls. Nobody calls it a camp any more, whatever the old ones say.",
     now:()=>deedPl()?deedPl().pop:0, goal:50 },
   { key:"houses8", g:1, name:"A street",
-    line:"Eight houses in a row, and children who run the length of it without stopping.",
+    line:"Eight houses in a row, and a lamp in a window at the end of every one of them.",        // 17 Dec: was "...and children who run the length of it" - it comes long before there are any children
     now:()=>deedCountType("house"), goal:8 },
   { key:"cats", g:1, name:"One of everything",
     line:"Every kind of building the village knows how to raise is standing in it.",
@@ -91727,6 +92246,9 @@ function updateVillageDogs(dt){
       if(!G.nightcap){ d.state="idle"; d.stateT=0.5+Math.random()*1.5; d.atHearth=false; }
       continue;
     }
+
+    /* Sitting with the fisherman at the bank (03f). */
+    if(typeof dogFisherStep === "function" && dogFisherStep(d, dt)) continue;
 
     /* Walking home to the kennel for the night. */
     if(d.state === "tokennel"){
@@ -101539,18 +102061,20 @@ function updateErrands(dt){
     if(kept && !doing && waited > DAY_LEN * ERRAND_LIFE * 2){ lapseErrand(true); return; }
     return;
   }
-  if(G.t < G.errandNextAt) return;
+  const early = G.t < G.errandNextAt;
+  if(early && !(typeof lineStepDue === "function" && lineStepDue())) return;      // a due step of a story does not wait out the gap (05zt, 17 Dec)
   if(G.phase !== "day") return;                                   // errands are for the daytime
   if(typeof openAskCount === "function" && openAskCount() >= ASKS_OPEN_MAX) return;     // two asks are already open (05zzp): the third waits for one of them
   if((G.dayF || 0) >= ERRAND_LATEST && (G.dayF || 0) < DAY_AT){
     /* Too late in the day to ask for anything that has to be done by dusk. Only the walk in the dark is for now, and not
        every time; anything else waits for the morning. */
-    if(ERRAND_KINDS.nightwalk.eligible() && errandRand(17) < ERRAND_LATE_NIGHTWALK && startErrand("nightwalk")) return;
-    G.errandNextAt = G.t + DAY_LEN * (1 - (G.dayF || 0) + 0.02);
+    if(!early && ERRAND_KINDS.nightwalk.eligible() && errandRand(17) < ERRAND_LATE_NIGHTWALK && startErrand("nightwalk")) return;
+    if(!early) G.errandNextAt = G.t + DAY_LEN * (1 - (G.dayF || 0) + 0.02);      // (let in early for a story step, the random errands' own clock is left as it was)
     return;
   }
-  if(typeof startGrumpPlea === "function" && startGrumpPlea()) return;        // somebody who has been left waiting is asked after outright (05zzzze)
+  if(!early && typeof startGrumpPlea === "function" && startGrumpPlea()) return;        // somebody who has been left waiting is asked after outright (05zzzze)
   if(typeof startLineStep === "function" && startLineStep()) return;   // a due step of somebody's story goes ahead of a random errand (05zt)
+  if(early) return;                                                    // let in early for a story step that could not be asked after all: nothing else jumps the gap
   if(G.feud && !G.feud.settled && ERRAND_KINDS.mend.pickAsker() && startErrand("mend", true)) return;      // a falling-out asks to be mended before anything random does
   if(typeof startLifeMoment === "function" && startLifeMoment()) return;      // a coming of age, a baby to be named (05zzzzzzzzzzzzzzzzzzzzzzzzz)
   if(typeof startOccasionProposal === "function" && startOccasionProposal()) return;      // a kite day, the first snow, a winter circle, a night festival: one or two ask, the village joins in (05zzzzzzzzzzzzzzzzzzzz)
@@ -111790,9 +112314,12 @@ function drawPools(x0, y0, x1, y1){
    Nothing here rolls Math.random: choices come from errandRand, a hash of the match's seed and day (05y), so a line can never
    move the stream that the seeded tests depend on.
    ============================================================ */
-const LINE_VILLAGERS_PER = 10;          // one couple to every ten villagers
+const LINE_VILLAGERS_PER = 10;          // one couple to every ten villagers...
+let LINE_FIRST_COUPLE_AT = 6;           // ...but the first at six (17 Dec: at ten, a year of play saw the first couple on day 11 and no child all year)
 const LINE_FIRST_DAY = 5;               // never in the opening days
-const LINE_GAP_MIN = 0.7, LINE_GAP_MAX = 1.3;      // days between one step and the next (23 Oct, "speed that romance up a bit": was 2.0-3.5; 3 Nov: 1.2-2.2, see below)
+const LINE_GAP_MIN = 0.5, LINE_GAP_MAX = 0.9;      // 17 Dec: 0.7-1.3 -> 0.5-0.9, so the next step is due by the next morning (asks are a morning thing)
+const LINE_ASK_GAP = 0.5;               // 17 Dec: a due step waits only this long (days) after the last ask ended, not the random errands' 1-3 days (updateErrands, 05y)
+//      // days between one step and the next (23 Oct, "speed that romance up a bit": was 2.0-3.5; 3 Nov: 1.2-2.2, see below)
 const LINE_COURT_WAIT = 2;              // days before the friends are courting (was a whole season, 7; four until 3 Nov)
 const LINE_WEDDING_WAIT = 1;            // days between the housewarming and the wedding
 const LINE_CHILD_WAIT = 3;              // days after the wedding
@@ -111853,7 +112380,7 @@ function lineVillagerCount(){
   return n;
 }
 /* A story that was closed (a death, a trade) no longer takes up a place, so another couple can be brought together in its stead. */
-function lineSlotsFree(){ return Math.floor(lineVillagerCount() / LINE_VILLAGERS_PER) - linesList().filter(l => !l.type && l.state === "active").length; }       // the couples only: the other tales (05zzzzp) do not use up a place
+function lineSlotsFree(){ const n = lineVillagerCount(); return (n < LINE_FIRST_COUPLE_AT ? 0 : 1 + Math.floor((n - LINE_FIRST_COUPLE_AT) / LINE_VILLAGERS_PER)) - linesList().filter(l => !l.type && l.state === "active").length; }       // the couples only: the other tales (05zzzzp) do not use up a place
 
 /* The next step's own gap, loosely random like the errands' (1-3 days) but longer: a line is a slow thing. */
 function lineGap(){ return DAY_LEN * (LINE_GAP_MIN + errandRand(30) * (LINE_GAP_MAX - LINE_GAP_MIN)); }
@@ -111990,6 +112517,13 @@ function lineErrandFor(line, spec){
   return { kind, asker, extra };
 }
 /* Called from updateErrands in place of a random errand, when there is no errand open and the clock allows one. */
+/* Is a step of somebody's story due now? (17 Dec) What lets updateErrands (05y) ask it without waiting out the random errands' gap: a year of bot play had every
+   line moving about once in three days, because the stories queued behind the 1-3 day gap and three of them shared it. */
+function lineStepDue(){
+  if(!G.lines || !G.lines.length || G.errand) return false;
+  if(G.t < (G.errandEndT === undefined ? -1e9 : G.errandEndT) + DAY_LEN * LINE_ASK_GAP) return false;
+  return G.lines.some(line => line.state === "active" && !(!line.type && line.stage > 4) && G.t >= line.nextAt);
+}
 function startLineStep(){
   if(!G.lines || !G.lines.length || G.errand) return false;
   for(const line of G.lines){
@@ -122362,7 +122896,11 @@ function porchRand(salt){
 function porchUnit(id){ const u = G.units.find(v => v.id === id); return (u && u.hp > 0) ? u : null; }
 function porchHall(){ return G.bldgs.find(b => b.p === P_YOU && b.type === "town" && b.done && b.hp > 0) || null; }
 function porchSession(u){ return u && u.porchId ? (G.porch || []).find(s => s.n === u.porchId) || null : null; }
-function porchFree(u){ return pairFree(u) && !u.porchId && !u.firstVillager && !(typeof titleOn === "function" && titleOn()); }      // nobody sat about on the title page (07b)
+/* 17 Dec (a year of bot play): somebody getting up off the step could be sat straight back down by the next break half a second later - up, down, and another
+   twenty seconds sat, which read as a villager stuck in front of the hall. Once up, not again for a quarter of a day (longer than either break window). */
+const PORCH_AGAIN = DAY_LEN*0.25;
+function porchRested(u){ return u.porchDoneT !== undefined && G.t >= u.porchDoneT && G.t - u.porchDoneT < PORCH_AGAIN; }
+function porchFree(u){ return pairFree(u) && !u.porchId && !porchRested(u) && !u.firstVillager && !(typeof titleOn === "function" && titleOn()); }      // nobody sat about on the title page (07b)
 function porchStand(x, y){ return typeof pairStand === "function" ? pairStand(x, y) : !blocked(x, y, null, false, 8); }
 
 /* ---------- where they sit ---------- */
@@ -122454,6 +122992,7 @@ function porchRelease(u){
   if(!u) return;
   const was = u.order === "porch";
   porchClearPose(u); u.porchId = null; u.porchD = undefined; u.porchT = 0;
+  if(was) u.porchDoneT = G.t;                                     // and not straight back down again (porchRested, above)
   if(u.breakActivity === "sit"){ u.breakActivity = null; u.chatT = 0; }
   if(u.sit && !u.feastBeat) u.sit = false;
   if(was){ u.order = null; if(typeof releaseFromGathering === "function") releaseFromGathering(u); }
@@ -139768,7 +140307,7 @@ function start2GoalSync(){
     const x = document.getElementById("s2g_x"); if(x) x.addEventListener("click", () => s2GoalCollapse(true));
     btn.addEventListener("click", () => { s2GoalAuto = false; s2GoalManual = true; s2GoalOpenedAt = (G && G.t) || 0; s2GoalCollapse(false); });
   }
-  const g = (START_2_ON && !(typeof arrivalOn === "function" && arrivalOn())) ? (start2Open() ? s2GoalNow() : (typeof fwGoalNow === "function" ? fwGoalNow() : null)) : null;
+  const g = (START_2_ON && !(typeof arrivalOn === "function" && arrivalOn())) ? (start2Open() ? s2GoalNow() : ((typeof fwGoalNow === "function" ? fwGoalNow() : null) || (typeof laterGoalNow === "function" ? laterGoalNow() : null))) : null;
   /* THE FIRST WEEK'S LIST (25 Nov, 05zzzzzzzzzzzzzzzzzf): the same card, a new list; it opens out once, with its unfold, the first time it appears */
   if(g && g.step === "week" && G && !G.fwShown){ G.fwShown = true; s2GoalAuto = false; s2GoalManual = false; s2GoalOpenedAt = (G.t || 0); s2GoalWasShown = false; s2GoalCollapsed = false; try { localStorage.setItem("cosy_s2goal", "0"); } catch(e){} }
   { const tt = document.getElementById("s2g_title"); if(tt){ const want = (g && g.title) || "Quest Log"; if(tt.textContent !== want) tt.textContent = want; } }
@@ -140071,9 +140610,23 @@ const STORY_LEADS = ["Over the next cup, it came out that ", "Afterwards, in pas
 
 function storyEligible(u){ return !!(SMALL_STORIES_ON && u && u.p === P_YOU && u.type === "villager" && !u.firstVillager && u.hp > 0); }
 /* The phrase for one slot of this villager: after their name, or capitalised on its own. */
+/* NOT THE SAME LIFE TWICE (17 Dec, a year of bot play: three villagers in one village all "grew up in the back of a carter's wagon"). The hash alone gave each
+   slot one of ten phrases with nothing to stop two neighbours drawing the same one. Now the hash is where the search starts: the first phrase in the bank that
+   nobody else in the village has drawn for that slot is theirs, and it is kept on them (u.storyPick, saved with the villager) so it never changes. Anything a
+   villager has already told before this (an older save) keeps the plain hash phrase, so nothing they said is rewritten. Still no Math.random. */
 function storyPhrase(u, slot){
   const bank = STORY_BANK[STORY_SLOTS[slot]];
-  return bank[wHash(u.id | 0, slot, 211) % bank.length];
+  const h = wHash(u.id | 0, slot, 211) % bank.length;
+  if(!u) return bank[h];
+  if(u.storyPick && typeof u.storyPick[slot] === "number") return bank[u.storyPick[slot] % bank.length];
+  if(!u.storyPick) u.storyPick = [];
+  if(storyTold(u) > slot){ u.storyPick[slot] = h; return bank[h]; }        // already said: as it was
+  const used = new Set();
+  for(const w of (typeof G !== "undefined" && G && G.units) || []) if(w !== u && w.p === u.p && w.storyPick && typeof w.storyPick[slot] === "number") used.add(w.storyPick[slot]);
+  let pick = h;
+  for(let k = 0; k < bank.length; k++){ const i = (h + k) % bank.length; if(!used.has(i)){ pick = i; break; } }
+  u.storyPick[slot] = pick;
+  return bank[pick];
 }
 function storyTold(u){ return Math.max(0, Math.min(STORY_SLOTS.length, (u && u.storyKnown) | 0)); }
 /* Their next one is let out. Returns the sentence for the errand's card ("" if there is nothing to tell), and notes it. */
@@ -146797,6 +147350,7 @@ function clearSave(){
    silently forgotten - which is the failure that is hard to notice. */
 const SAVE_SKIP = new Set([
   "rp",                       // the bug report's own notes (07a), never saved
+  "_rehomeBatch",             // this evening's "moved house" book line (05b): holds a live diary entry, only lasts the evening
   // baked from G.terrain by bakeTerrainArt() on load
   "terrainCanvas", "terrainSub", "terrainWinter", "terrainSpring", "terrainAutumn",
   "fogCanvas", "fogCtx", "fogImg", "fogJit", "fogAlpha",
@@ -148049,12 +148603,16 @@ const SETTING_DEFS = [
     def:true, apply:v => { const t = (typeof document !== "undefined" && document.getElementById) ? document.getElementById("topbar") : null; if(t && t.classList) t.classList.toggle("hide", !v); } },
   { id:"bugs", tab:"game", group:"In the world", label:"Show bugs", sub:"Insects and spiders in the grass and the night air. Switch off to make them disappear. The bug catcher is not changed.",
     def:true, apply:v => { BUGS_SHOWN = !!v; } },
-  { id:"spectest", tab:"game", group:"Testing", label:"Specialist test mode", sub:"For trying every specialist: select one villager and the build menu offers every specialist house at once; stores are kept topped up. Nothing is saved differently.",
-    def:false, apply:v => { SPECIALIST_TEST_ON = !!v; if(typeof refreshUI === "function" && typeof G !== "undefined" && G && G.players) refreshUI(); } },
   { id:"animalart", tab:"game", group:"In the world", label:"New animal art", sub:"The wild animals drawn from the front, back and side, in several coats and each season's look. Switch off to see the old shapes.",
     def:true, apply:v => { ANIMAL_ART_ON = !!v; } },
   { id:"autosave", tab:"game", group:"Saving", label:"Autosave at dawn", sub:"The village is written to its slot each morning. Save village in the menu still works.",
-    def:true, apply:v => { AUTOSAVE_ON = !!v; } }
+    def:true, apply:v => { AUTOSAVE_ON = !!v; } },
+  /* 17 Dec: the test buttons (Test mode in the menu, the test scenarios under Data, the specialist test below) were in front of every player. They are
+     behind this one switch now, off as the game ships; switched on, body.devtools shows them (_head.html CSS, .devonly). */
+  { id:"devtools", tab:"game", group:"Testing", label:"Show test tools", sub:"Test mode in the menu, the test scenarios and the specialist test. For trying things out, not for playing.",
+    def:false, apply:v => { if(typeof document !== "undefined" && document.body && document.body.classList) document.body.classList.toggle("devtools", !!v); } },
+  { id:"spectest", tab:"game", group:"Testing", label:"Specialist test mode", sub:"For trying every specialist: select one villager and the build menu offers every specialist house at once; stores are kept topped up. Nothing is saved differently.",
+    def:false, apply:v => { SPECIALIST_TEST_ON = !!v; if(typeof refreshUI === "function" && typeof G !== "undefined" && G && G.players) refreshUI(); } }
 ];
 
 /* Quality presets: which of the graphics settings are on. Anything a preset does
@@ -149301,7 +149859,7 @@ function unitDoing(u){
      work": they have no order, so that is exactly what it said, over
      somebody plainly fast asleep. They are also deliberately kept OUT of the
      idle count, so this panel is the only way to find one. */
-  if(u.roughing) return "Asleep outside";
+  if(u.roughing) return "Asleep outside: no bed";          // the why is here, on the one line, rather than repeated under it in the stats (29 Nov)
   /* Carrying home reads better than the order underneath it: the order is
      still "gather" the whole way back, and "Gathering" while walking away
      from the trees with a full load is not what is happening. */
@@ -149881,9 +150439,8 @@ function refreshUI(){
        of their buttons don't get in the way." (15 Sep) */
     /* WHY they are outside, which is the thing the player needs and cannot
        otherwise get at: not a choice, and not a bug - there was no bed. */
-    if(first.roughing){
-      s = "<span style='color:#e8d9a8'>Asleep outside - no bed was free</span><br>" + s;
-    }
+    /* (Sleeping rough used to open the stats with "Asleep outside - no bed was free", straight under a job line that already said "Asleep
+       outside" - the user, 29 Nov: "we don't need repeated text". The reason is on the job line now, unitDoing above.) */
     // speed only means something for the army; a villager's is the same as every other villager's
     if(d.spd && first.cls && first.cls !== "civ") s += "<br>SPD "+Math.round(d.spd) + (d.rng > 12 ? " &middot; RNG "+Math.round(d.rng) : "");
     else if(d.rng > 12) s += "<br>RNG "+Math.round(d.rng);
@@ -150220,6 +150777,7 @@ function refreshUI(){
        : dry ? "Nothing left in this water - it will come back in a season."
              : "Let them get their line in the water first.");
 
+    if(angler.onBoat && typeof boatButtons === "function") boatButtons(angler, addBtn);          // keep it out all night (03f)
     addBtn("Stop", "call it off", true, ()=>{
       angler.order = null; angler.target = null; angler.fishPhase = null; angler.path = null;
       angler.fishConfirmed = false;
@@ -151499,6 +152057,7 @@ function refreshUI(){
     }
     if(b.type==="fisherhouse" && b.done){
       addBtn("\u{1F4D6} Catch book", "every fish, caught or not", true, ()=>openFishBook(b.p));
+      if(typeof fishHouseButtons === "function") fishHouseButtons(b, addBtn);          // lures, the rod and the line (03f)
     }
     if(b.type==="tradingpost"){
       for(const trade of TRADES){
@@ -152998,8 +153557,10 @@ function refreshFishBook(){
   $("fishbookcount").textContent = caught+" of "+FISH_TYPES.length+" species landed";
   const groups = [
     ["Common",      f => f.when==="any" && !f.junk],
-    ["Seasonal",    f => f.when==="day"  && f.season],
-    ["Night pool",  f => f.when==="night"],
+    ["Seasonal",    f => f.when==="day"  && f.season && !f.lure],
+    ["Night pool",  f => f.when==="night" && !f.lure],
+    ["Dawn and dusk", f => f.when==="dawn" || f.when==="dusk"],          // 03f, 3 Dec
+    ["On a lure",   f => !!f.lure],                                        // 03f, 3 Dec
     ["Oddities",    f => f.junk]
   ];
   const parts = [];
@@ -153022,8 +153583,9 @@ function refreshFishBook(){
       const band = entry ? fishSizeBand(f, entry.best) : null;
       const meta = entry
         ? "Best "+entry.best.toFixed(2)+"kg"+(band && band.card ? " ("+band.card+")" : "")+
-          " · caught "+entry.count
-        : (f.season ? cap(f.season) : (f.when==="night" ? "Night" : "Any time"));
+          " · caught "+entry.count+(entry.moon ? " · moonstruck "+entry.moon : "")
+        : (f.lure && typeof fishLureName === "function" ? "On the "+fishLureName(f.lure)+(f.when==="night" ? ", at night" : ", by day")
+           : f.season ? cap(f.season) : (f.when==="night" ? "Night" : f.when==="dawn" ? "Dawn" : f.when==="dusk" ? "Dusk" : "Any time"));
       parts.push("<div class='fishcard"+(entry?"":" uncaught")+"'>"+
         "<canvas id='fbc"+f.num+"' width='64' height='42'></canvas>"+
         "<div class='fnum'>#"+f.num+"</div>"+
@@ -155151,6 +155713,57 @@ function rewindSheet(){
 })();
 
 /* ============================================================
+   SIT AND WATCH  (3 Dec)
+   ============================================================
+   Cast n Chill's idle mode, asked for in the user's words: "put idle mode in
+   the top left drop down menu, all panels disappear and you watch, you can
+   still double click a villager and do auto mode however".
+
+   So it is a way of looking, not a mode of play. The village carries on
+   exactly as it was - nothing is paused, slowed or changed - and every panel,
+   bar and button over it goes away (body.watching hides everything on the
+   page that is not a canvas), leaving the picture. The canvas's own input is
+   untouched, so a tap, a drag, a pinch and the double-tap that puts a
+   villager on auto all still work; the selection panel simply is not shown
+   while you watch.
+
+   The way back is one small, faint button in the top-left corner, where the
+   menu was, and the Escape key.
+   ============================================================ */
+let WATCHING = false;
+function watchCss(){
+  if(typeof document === "undefined" || !document.head || document.getElementById("watchcss")) return;
+  const css = document.createElement("style"); css.id = "watchcss";
+  css.textContent = `
+  body.watching > *:not(canvas):not(script):not(style):not(#watchexit){visibility:hidden !important;pointer-events:none !important}
+  #watchexit{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:9999;display:none;
+    background:rgba(28,24,20,.45);color:#f3ead8;border:1px solid rgba(243,234,216,.25);border-radius:999px;padding:6px 12px;
+    font:600 12px "Avenir Next",system-ui,sans-serif;opacity:.45;cursor:pointer;transition:opacity .25s}
+  #watchexit:hover{opacity:1}
+  body.watching #watchexit{display:block}`;
+  document.head.appendChild(css);
+}
+function startWatching(){
+  if(WATCHING || typeof document === "undefined" || !document.body) return;
+  watchCss();
+  let b = document.getElementById("watchexit");
+  if(!b){ b = document.createElement("button"); b.id = "watchexit"; b.textContent = "Stop watching"; b.addEventListener("click", stopWatching); document.body.appendChild(b); }
+  if($("menupanel")) $("menupanel").classList.add("hide");
+  WATCHING = true;
+  document.body.classList.add("watching");
+}
+function stopWatching(){
+  if(!WATCHING) return;
+  WATCHING = false;
+  if(typeof document !== "undefined" && document.body) document.body.classList.remove("watching");
+  if(typeof refreshUI === "function") refreshUI();
+}
+if(typeof document !== "undefined" && $("mnu_watch") && $("mnu_watch").addEventListener){
+  $("mnu_watch").addEventListener("click", startWatching);
+  document.addEventListener("keydown", (e) => { if(WATCHING && e.key === "Escape"){ e.stopImmediatePropagation(); stopWatching(); } }, true);
+}
+
+/* ============================================================
    THE FIRST WEEK  (25 Nov, the user: "build 2, 4 and 5" of the first-week ideas)
    ============================================================
    Days one to three have a clear line (fire, house, farm, centre). This gives the four days after it something to lean on:
@@ -155203,6 +155816,38 @@ function fwGoalNow(){
   return { step: "week", title: "First Week", rows,
            story: n >= FW_GOALS.length ? "The first week is yours." : "A week in, and it is starting to be a village.",
            how: next ? next[2] : "Everything on the list is done.", prog: n + " / " + FW_GOALS.length };
+}
+/* AFTER THE FIRST WEEK (17 Dec, the user: "goals"). A year of bot play: the Quest Log card was empty from day 10 to the end, and the quests behind the ! stopped
+   being looked at once the opening's were done. So once the opening and the First Week are over, the same card carries on with what is next: up to three quests
+   from the chain not yet earned (QUEST_CHAIN, 05u - the first that can be done now marked as the one to do), and underneath, where a couple's story has got to.
+   It folds away on its own like every other list (S2_GOAL_SHOWN), and its step key changes with the quest, so a new one lights the button's dot. Nothing to show
+   (the chain all earned, no story running): no card, as before. LATER_GOAL_ON = false puts it back as it was. */
+let LATER_GOAL_ON = true;
+const LATER_GOAL_ROWS = 3;
+const LATER_STAGE_WORDS = { neighbours: "are getting to know each other", friends: "are friends", courting: "are courting", home: "are making a home together", "wedding prep": "are to be married" };
+function laterLineStory(){
+  if(typeof linesList !== "function" || typeof lineNames !== "function" || typeof LINE_STAGES === "undefined") return null;
+  const line = linesList().find(l => !l.type && l.state === "active");
+  if(!line) return null;
+  const st = LINE_STAGES[line.stage], nm = lineNames(line);
+  if(!nm || !nm.a || !nm.b) return null;
+  const words = st ? (LATER_STAGE_WORDS[st.key] || "are close") : (line.married ? "are married" : "are close");
+  return nm.a + " and " + nm.b + " " + words + ". Say yes when they ask.";
+}
+function laterGoalNow(){
+  if(!LATER_GOAL_ON || !fwActive() || typeof QUEST_CHAIN === "undefined" || typeof questEarned !== "function") return null;
+  const open = QUEST_CHAIN.filter(q => !q.hidden && !questEarned(q.key));
+  const story = laterLineStory();
+  if(!open.length && !story) return null;
+  const readyOf = q => { try { return !!q.ready(); } catch(e){ return false; } };
+  const now = open.find(readyOf) || null;
+  const show = (now ? [now].concat(open.filter(q => q !== now)) : open).slice(0, LATER_GOAL_ROWS);
+  const esc = t => String(t).replace(/[&<>]/g, c => c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;");
+  const rows = show.map(q => '<li class="' + (q === now ? "now" : "") + '"><b>' + (q === now ? "\u25cf" : "\u25cb") + "</b>" + esc(q.name) + "</li>").join("");
+  const done = QUEST_CHAIN.filter(q => !q.hidden && questEarned(q.key)).length, all = QUEST_CHAIN.filter(q => !q.hidden).length;
+  return { step: "later:" + (now ? now.key : show.length ? show[0].key : "story"), title: "What next", rows,
+           story: story || (now ? (now.hint || "") : "The village is getting on with its days."),
+           how: now ? questDesc(now) : (show.length ? "Not yet: " + questDesc(show[0]) : "Nothing waiting."), prog: open.length ? done + " / " + all + " quests" : "" };
 }
 function fwFindAt(kind){
   if(kind === "house"){ const h = G.bldgs.filter(b => b.p === P_YOU && b.type === "house" && b.done); if(h.length) return h[0]; }
